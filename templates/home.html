@@ -1166,7 +1166,7 @@ grid.innerHTML += `
 
         <div class="relative h-56 overflow-hidden bg-gray-200">
 
-        <a href="/farmhouse/${f.slug}/${f.location.slug}/"
+        <a href="/farmhouse/${f.location.slug}/${f.slug}/"
    class="block w-full h-full cursor-pointer">
 
     ${
@@ -1403,7 +1403,7 @@ ${
   </div>
 
 
-  <a href="/farmhouse/${f.slug}/${f.location.slug}/"
+  <a href="/farmhouse/${f.location.slug}/${f.slug}/"
      class="bg-primary text-white px-1  md:px-2 py-2 rounded-lg text-sm  md:font-medium hover:bg-primary-dark transition">
     Know More 
   </a>
@@ -1442,12 +1442,6 @@ console.error(err);
 
 // also hide loader if API fails
 document.getElementById("pageLoader").style.display = "none";
-
-
-
-
-
-
 
 })
 {% comment %} .catch(err => console.error(err)); {% endcomment %}
