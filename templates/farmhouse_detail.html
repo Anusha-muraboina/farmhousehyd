@@ -752,6 +752,153 @@ class="mobile-thumb w-[80px] h-[60px] object-cover rounded-lg cursor-pointer bor
 
 
 
+
+
+
+
+
+
+
+
+    <div class="border-t pt-6 mt-6">
+    <div class="grid grid-cols-2  md:grid-cols-3 lg:grid-cols-5 gap-2 md:gap-2">
+
+        <!-- Guests -->
+    <div class="flex items-center justify-center gap-3 p-2 md:p-2 bg-gray-50 rounded-xl text-center">
+    <div>
+        {% comment %} <i data-lucide="users" class="w-6 h-4 text-orange-500 mx-auto"></i> {% endcomment %}
+        <p class="text-xs text-gray-500">Guests</p>
+        <p class="font-semibold text-lg">
+            ${farmhouse.guest_count}
+        </p>
+    </div>
+</div>
+
+        <!-- Extra Guests -->
+        <div class="flex items-center gap-3 p-2 md:p-2 bg-gray-50 rounded-xl text-center  justify-center">
+            {% comment %} <i data-lucide="user-plus" class="w-6 h-6 text-orange-500"></i> {% endcomment %}
+            <div>
+                <p class="text-xs text-gray-500">Extra Guests</p>
+                <p class="font-semibold text-lg">
+                    ${farmhouse.extra_guest_count}
+                </p>
+            </div>
+        </div>
+{% comment %} ${farmhouse.dynamic_price > 0
+                ? `
+<div class="flex items-center gap-3 p-4 bg-green-50 rounded-xl border border-green-200 col-span-2">
+    <i data-lucide="badge-percent" class="w-6 h-6 text-green-600"></i>
+    <div>
+        <p class="text-sm text-gray-500">Price</p>
+        <p class="font-bold text-2xl text-green-600">
+             ₹${Number(farmhouse.dynamic_price || 0).toLocaleString()}
+        </p>
+    </div>
+</div>
+`
+                : ""
+            } {% endcomment %}
+
+
+
+${farmhouse.dynamic_price > 0
+    ? `
+<div class="flex items-center gap-3 p-2 bg-green-50 rounded-xl border border-green-200 col-span-2 text-center justify-center">
+    <i data-lucide="badge-percent" class="w-6 h-6 text-green-600"></i>
+
+    <div>
+        {% comment %} <p class="text-sm text-gray-500">Offer Price</p> {% endcomment %}
+
+        <!-- OFFER PRICE -->
+        <p class="font-bold text-2xl text-green-600">
+            ₹${Number(farmhouse.dynamic_price).toLocaleString()}
+        </p>
+
+        <!-- OFFER TITLE -->
+        <p class="text-xs text-red-500 font-semibold">
+            ${farmhouse.current_offer?.title || "Special Offer"} 
+        </p>
+    </div>
+</div>
+`
+    : ""
+}
+
+
+
+
+
+
+        <!-- Weekday Price -->
+        <div class="flex items-center gap-3 p-2 bg-gray-50 rounded-xl text-center justify-center">
+            {% comment %} <i data-lucide="calendar" class="w-6 h-6 text-orange-500"></i> {% endcomment %}
+            <div>
+                <p class="text-xs text-gray-500">Weekday</p>
+                <p class="font-semibold text-lg">
+                    ₹${Number(farmhouse.pricing.normal_day_price).toLocaleString()}
+                </p>
+            </div>
+        </div>
+
+        <!-- Weekend Price -->
+        <div class="flex items-center gap-3 p-2 bg-gray-50 rounded-xl justify-center text-center ">
+            {% comment %} <i data-lucide="calendar-days" class="w-6 h-6 text-orange-500"></i> {% endcomment %}
+            <div>
+                <p class="text-xs text-gray-500">Weekend</p>
+                <p class="font-semibold text-lg">
+                    ₹${Number(farmhouse.pricing.weekend_price).toLocaleString()}
+                </p>
+            </div>
+        </div>
+
+                <div class="flex items-center gap-3 p-2 bg-gray-50 rounded-xl justify-center text-center ">
+            {% comment %} <i data-lucide="calendar-days" class="w-6 h-6 text-orange-500"></i> {% endcomment %}
+            <div>
+                <p class="text-xs text-gray-500">Extra Guest Price</p>
+                <p class="font-semibold text-lg">
+                    ₹${Number(farmhouse.pricing.extra_guest_price).toLocaleString()}
+                </p>
+            </div>
+        </div>
+
+
+
+    </div>
+
+    <!-- Extra Guest Price Highlight -->
+    {% comment %} <div class="mt-5 p-5 bg-orange-50 border border-orange-100 rounded-xl flex items-center text-center  justify-between">
+
+        <div class="flex items-center gap-3">
+            <i data-lucide="badge-plus" class="w-6 h-6 text-orange-500"></i>
+
+            <div>
+                <p class="text-sm text-gray-500">
+                    Extra Guest Price
+                </p>
+
+                <p class="font-bold text-xl text-orange-600">
+                    ₹${Number(farmhouse.pricing.extra_guest_price).toLocaleString()}
+                    
+                </p>
+            </div>
+        </div>
+
+    </div> {% endcomment %}
+
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
 <div class="grid  grid-cols-2 gap-2 md:gap-6 mt-4 md:mt-6">
 
     <!-- Check In -->
@@ -1499,133 +1646,10 @@ Book Now
 
 
                 
-    <div class="border-t pt-6 mt-6">
-    <div class="grid grid-cols-2 gap-2 md:gap-4">
-
-        <!-- Guests -->
-        <div class="flex items-center gap-3 p-2 md:p-4 bg-gray-50 rounded-xl">
-            <i data-lucide="users" class="w-6 h-6 text-orange-500"></i>
-            <div>
-                <p class="text-sm text-gray-500">Guests</p>
-                <p class="font-semibold text-lg">
-                    ${farmhouse.guest_count}
-                </p>
-            </div>
-        </div>
-
-        <!-- Extra Guests -->
-        <div class="flex items-center gap-3 p-1 md:p-4 bg-gray-50 rounded-xl">
-            <i data-lucide="user-plus" class="w-6 h-6 text-orange-500"></i>
-            <div>
-                <p class="text-sm text-gray-500">Extra Guests</p>
-                <p class="font-semibold text-lg">
-                    ${farmhouse.extra_guest_count}
-                </p>
-            </div>
-        </div>
-{% comment %} ${farmhouse.dynamic_price > 0
-                ? `
-<div class="flex items-center gap-3 p-4 bg-green-50 rounded-xl border border-green-200 col-span-2">
-    <i data-lucide="badge-percent" class="w-6 h-6 text-green-600"></i>
-    <div>
-        <p class="text-sm text-gray-500">Price</p>
-        <p class="font-bold text-2xl text-green-600">
-             ₹${Number(farmhouse.dynamic_price || 0).toLocaleString()}
-        </p>
-    </div>
-</div>
-`
-                : ""
-            } {% endcomment %}
-
-
-
-
-
-
-
-
-
-
-
-${farmhouse.dynamic_price > 0
-    ? `
-<div class="flex items-center gap-3 p-4 bg-green-50 rounded-xl border border-green-200 col-span-2">
-    <i data-lucide="badge-percent" class="w-6 h-6 text-green-600"></i>
-
-    <div>
-        {% comment %} <p class="text-sm text-gray-500">Offer Price</p> {% endcomment %}
-
-        <!-- OFFER PRICE -->
-        <p class="font-bold text-2xl text-green-600">
-            ₹${Number(farmhouse.dynamic_price).toLocaleString()}
-        </p>
-
-        <!-- OFFER TITLE -->
-        <p class="text-xs text-red-500 font-semibold">
-            ${farmhouse.current_offer?.title || "Special Offer"} 
-        </p>
-    </div>
-</div>
-`
-    : ""
-}
-
-
-
-
-
-
-        <!-- Weekday Price -->
-        <div class="flex items-center gap-3 p-4 bg-gray-50 rounded-xl">
-            <i data-lucide="calendar" class="w-6 h-6 text-orange-500"></i>
-            <div>
-                <p class="text-sm text-gray-500">Weekday</p>
-                <p class="font-semibold text-lg">
-                    ₹${Number(farmhouse.pricing.normal_day_price).toLocaleString()}
-                </p>
-            </div>
-        </div>
-
-        <!-- Weekend Price -->
-        <div class="flex items-center gap-3 p-4 bg-gray-50 rounded-xl">
-            <i data-lucide="calendar-days" class="w-6 h-6 text-orange-500"></i>
-            <div>
-                <p class="text-sm text-gray-500">Weekend</p>
-                <p class="font-semibold text-lg">
-                    ₹${Number(farmhouse.pricing.weekend_price).toLocaleString()}
-                </p>
-            </div>
-        </div>
-
-    </div>
-
-    <!-- Extra Guest Price Highlight -->
-    <div class="mt-5 p-5 bg-orange-50 border border-orange-100 rounded-xl flex items-center justify-between">
-
-        <div class="flex items-center gap-3">
-            <i data-lucide="badge-plus" class="w-6 h-6 text-orange-500"></i>
-
-            <div>
-                <p class="text-sm text-gray-500">
-                    Extra Guest Price
-                </p>
-
-                <p class="font-bold text-xl text-orange-600">
-                    ₹${Number(farmhouse.pricing.extra_guest_price).toLocaleString()}
-                    
-                </p>
-            </div>
-        </div>
-
-    </div>
-
-</div>
-
 
 
                 <!-- AMENITIES -->
-<div class="mt-10">
+<div class="mt-4 ">
     <h2 class="text-xl md:text-2xl text-orange-500 font-bold mb-6">
         Amenities
     </h2>
@@ -2130,6 +2154,23 @@ return `
 
 `;
     }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

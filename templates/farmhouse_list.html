@@ -186,12 +186,27 @@ async function loadFarmhouses(reset=false) {
 
             locationSelect.innerHTML = `<option value="">All Locations</option>`;
 
+
             locations.forEach(loc => {
+
+                const locationUrl = loc.slug
+                    ? loc.slug
+                    : (loc.meta_title || "").replaceAll(" ", "_");
+
+                locationSelect.innerHTML += `
+                    <option value="${locationUrl}">
+                        ${loc.name}
+                    </option>
+                `;
+            });
+
+
+            {% comment %} locations.forEach(loc => {
                 locationSelect.innerHTML += `
                     <option value="${loc.meta_title.replaceAll(' ','_')}">
                         ${loc.name}
                     </option>`;
-            });
+            }); {% endcomment %}
 
             const currentLocation = params.get("location");
             if (currentLocation) {

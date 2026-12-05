@@ -148,8 +148,15 @@ def Farmhouses(request, location=None):
     if location:
         selected_location = location.replace("_", " ")
 
+        # location_obj = Location.objects.filter(
+        #     meta_title__iexact=selected_location,
+        #     is_active=True
+        # ).first()
+        
         location_obj = Location.objects.filter(
-            meta_title__iexact=selected_location,
+            Q(slug__iexact=location) |
+            Q(name__iexact=location.replace("_", " ")) |
+            Q(meta_title__iexact=location.replace("_", " ")),
             is_active=True
         ).first()
 
@@ -328,8 +335,15 @@ class FarmhouseListAPI(APIView):
             # convert URL format to meta title
             selected_location = location.replace("_", " ")
 
+            # location_obj = Location.objects.filter(
+            #     meta_title__iexact=selected_location,
+            #     is_active=True
+            # ).first()
+            
             location_obj = Location.objects.filter(
-                meta_title__iexact=selected_location,
+                Q(slug__iexact=selected_location) |
+                Q(name__iexact=selected_location) |
+                Q(meta_title__iexact=selected_location),
                 is_active=True
             ).first()
 
@@ -570,8 +584,15 @@ class HomeAPIView(APIView):
         # ✅ LOCATION FILTER
         if selected_location:
 
+            # location_obj = Location.objects.filter(
+            #     meta_title__iexact=selected_location,
+            #     is_active=True
+            # ).first()
+            
             location_obj = Location.objects.filter(
-                meta_title__iexact=selected_location,
+                Q(slug__iexact=selected_location) |
+                Q(name__iexact=selected_location) |
+                Q(meta_title__iexact=selected_location),
                 is_active=True
             ).first()
 

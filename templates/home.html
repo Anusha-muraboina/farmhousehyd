@@ -548,6 +548,12 @@ class="location-bar md:flex md:flex-wrap md:justify-center gap-3 md:gap-5  px-2"
 
 <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
 <script>
+
+
+function getLocationURL(loc) {
+    return `/farmhouses/${loc.slug.replace(/^\/+|\/+$/g, "")}/`;
+}
+
 let currentSlide = 0;
 let slideTimer = null;
 
@@ -646,7 +652,7 @@ data.locations.forEach(loc => {
   bar.innerHTML += `
     <div class="wood-item">
       <span class="rope"></span>
-      <a href="/farmhouses/${loc.meta_title.replaceAll(' ','_')}/"
+      <a href="${getLocationURL(loc)}"
          class="block plank ${activeClass}">
         ${loc.name}
       </a>
@@ -799,7 +805,7 @@ function showDefaultLocations(){
   locationsList.slice(0,6).forEach(loc => {
 
     dropdown.innerHTML += `
-      <a href="/farmhouses/${loc.meta_title.replaceAll(' ','_')}/"
+      <a href="${getLocationURL(loc)}"
          class="block px-4 py-2 hover:bg-gray-100 text-black">
          <i data-lucide="map-pin" class="w-4 h-4 text-primary"></i>
      
@@ -836,7 +842,7 @@ searchInput.addEventListener("focus", showDefaultLocations);
   locationMatches.forEach(loc => {
 
     dropdown.innerHTML += `
-      <a href="/farmhouses/${loc.meta_title.replaceAll(' ','_')}/"
+      <a href="${getLocationURL(loc)}"
          class="block px-4 py-2 hover:bg-gray-100 text-black">
            <i data-lucide="map-pin" class="w-4 h-4 text-primary"></i>
      
@@ -889,7 +895,7 @@ searchInput.addEventListener("input", function(){
   // ✅ SHOW LOCATIONS
   locationMatches.forEach(loc => {
     dropdown.innerHTML += `
-      <a href="/farmhouses/${loc.meta_title.replaceAll(' ','_')}/"
+      <a href="${getLocationURL(loc)}"
          class="block px-4 py-2 hover:bg-gray-100 text-black">
           ${loc.name}
       </a>
