@@ -855,7 +855,7 @@ searchInput.addEventListener("focus", showDefaultLocations);
   farmhouseMatches.slice(0,5).forEach(f => {
 
     dropdown.innerHTML += `
-      <a href="/farmhouse/${f.slug}/${f.location.slug}/"
+      <a href="/farmhouse/${f.location.slug}/${f.slug}/"
          class="block px-4 py-2 hover:bg-gray-100 text-black">
            <i data-lucide="home" class="w-4 h-4 text-primary"></i>
           ${f.title}

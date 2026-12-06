@@ -185,33 +185,66 @@ def Farmhouses(request, location=None):
 # def Farmhouse_detail(request, slug):
 #     return render(request, "farmhouse_detail.html", {"slug": slug})
 
-
-
 def Farmhouse_detail(request, location_slug, slug):
 
-    farmhouse = get_object_or_404(
-        Farmhouse.objects.select_related("location"),
+    farmhouse = Farmhouse.objects.select_related("location").filter(
         location__slug=location_slug,
         slug=slug,
         is_active=True
-    )
-    
+    ).first()
 
+    # OLD URL FORMAT:
+    # /farmhouse/sunshine-farmhouse/kadthal/
+    if not farmhouse:
+        farmhouse = Farmhouse.objects.select_related("location").filter(
+            location__slug=slug,
+            slug=location_slug,
+            is_active=True
+        ).first()
+
+    # If neither URL format matches
+    if not farmhouse:
+        from django.http import Http404
+        raise Http404("No Farmhouse matches the given query.")
 
     context = {
         "farmhouse": farmhouse,
-        "slug": slug,
-        "location_slug": location_slug,
+        "slug": farmhouse.slug,
+        "location_slug": farmhouse.location.slug if farmhouse.location else "",
 
-        # ✅ USE FARMHOUSE SEO (NOT LOCATION)
+        # SEO
         "meta_title": farmhouse.meta_title or f"{farmhouse.title} | Farmhouse Hyd",
-
         "meta_description": farmhouse.meta_description or farmhouse.short_description,
-
         "meta_keywords": farmhouse.meta_keywords,
     }
 
     return render(request, "farmhouse_detail.html", context)
+
+# def Farmhouse_detail(request, location_slug, slug):
+
+#     farmhouse = get_object_or_404(
+#         Farmhouse.objects.select_related("location"),
+#         location__slug=location_slug,
+#         slug=slug,
+#         is_active=True
+#     )
+    
+
+
+#     context = {
+#         "farmhouse": farmhouse,
+#         "slug": slug,
+#         "location_slug": location_slug,
+
+#         # ✅ USE FARMHOUSE SEO (NOT LOCATION)
+#         "meta_title": farmhouse.meta_title or f"{farmhouse.title} | Farmhouse Hyd",
+
+#         "meta_description": farmhouse.meta_description or farmhouse.short_description,
+
+#         "meta_keywords": farmhouse.meta_keywords,
+#     }
+
+#     return render(request, "farmhouse_detail.html", context)
 
 # def Farmhouse_detail(request,location_slug, slug):
 
