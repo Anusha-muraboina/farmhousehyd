@@ -150,6 +150,21 @@ animation:spin 1s linear infinite;
 
 }
 
+
+/* FARMHOUSE DESCRIPTION */
+.farmhouse-description {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+
+    line-height: 1.6;
+    min-height: 4.8em;
+
+    color: #4b5563;
+    font-size: 15px;
+}
+
 </style>
 
 
@@ -1168,7 +1183,9 @@ farmhouseImageIndexes[f.id] = 0;
 const primaryImage = sortedImages[0]?.image || "";
 
 grid.innerHTML += `
-    <div class="bg-white rounded-2xl overflow-hidden shadow-lg">
+    {% comment %} <div class="bg-white rounded-2xl overflow-hidden shadow-lg"> {% endcomment %}
+    <div class="bg-white rounded-2xl overflow-hidden shadow-lg
+            flex flex-col h-full hover:shadow-xl transition-shadow duration-300">
 
         <div class="relative h-56 overflow-hidden bg-gray-200">
 
@@ -1256,7 +1273,7 @@ grid.innerHTML += `
             ${f.address}
           </p>
 
-          <p class="text-sm text-gray-600 line-clamp-2 mb-4">
+          <p class=" mb-4 farmhouse-description">
             ${f.short_description}
           </p>
 
@@ -1356,7 +1373,8 @@ grid.innerHTML += `
 
 
 
-<div class="flex items-center justify-between pt-4 border-t">
+{% comment %} <div class="flex items-center justify-between pt-4 border-t"> {% endcomment %}
+<div class="flex items-center justify-between pt-4 border-t mt-auto">
 
   {% comment %} <div class="flex flex-col">
 

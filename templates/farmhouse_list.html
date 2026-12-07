@@ -335,10 +335,9 @@ async function loadFarmhouses(reset=false) {
 
                     <p class="text-gray-500 text-sm mb-2">${f.address || ""}</p>
 
-                    <p class="text-sm text-gray-600 mb-3">
-                        ${(f.short_description || "").substring(0,90)}...
-                    </p>
-
+               <p class="farmhouse-description mb-4">
+    ${f.short_description || ""}
+</p>
                     <div class="flex flex-wrap gap-3 text-sm text-gray-700 mb-3">
                         <span class="flex items-center gap-1">
                             <i data-lucide="bed" class="w-4 h-4"></i>
