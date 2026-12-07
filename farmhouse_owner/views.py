@@ -32,66 +32,6 @@ def owner_required(view_func):
     return wrapper
 
 
-# def redirect_user(user):
-
-#     if user.is_superuser:
-#         return redirect("superadmin-dashboard")
-
-#     elif user.farmhouse_user:
-#         return redirect("owner_dashboard")
-
-#     else:
-#         return redirect("home")   # fallback
-
-# def login_view(request):
-
-#     if request.user.is_authenticated:
-#         return redirect_user(request.user)
-
-#     if request.method == "POST":
-
-#         email = request.POST.get("email")
-#         password = request.POST.get("password")
-
-#         user = authenticate(request, email=email, password=password)
-
-#         if not user:
-#             messages.error(request, "Invalid email or password")
-#             return redirect("login")
-
-#         login(request, user)
-
-#         # ⭐ AUTO REDIRECT
-#         return redirect_user(user)
-
-#     return render(request, "superadmin/login.html")
-
-# def owner_login(request):
-#     if request.method == "POST":
-#         email = request.POST.get("email")
-#         password = request.POST.get("password")
-
-#         # authenticate using EMAIL
-#         user = authenticate(
-#             request,
-#             email=email,
-#             password=password
-#         )
-
-#         if user is None:
-#             messages.error(request, "Invalid email or password")
-#             return redirect("owner_login")
-
-#         # ✅ ONLY FARMHOUSE OWNER
-#         if not user.farmhouse_user:
-#             messages.error(request, "You are not authorized as a farmhouse owner")
-#             return redirect("owner_login")
-
-#         login(request, user)
-#         return redirect("owner_dashboard")
-
-#     return render(request, "farmhouse_admin/login.html")
-
 
 def owner_logout(request):
     logout(request)
@@ -1303,81 +1243,6 @@ def owner_blocked_dates_update(request, pk):
 
 
 
-    
-# @owner_required
-# def owner_blocked_dates_create(request):
-
-#     if request.method == "POST":
-
-#         form = BlockedDateForm(request.POST)
-
-#         # restrict farmhouse queryset
-#         form.fields["farmhouse"].queryset = \
-#             request.user.farmhouses.all()
-
-#         if form.is_valid():
-
-#             blocked = form.save(commit=False)
-
-#             # extra safety check
-#             if blocked.farmhouse.user != request.user:
-#                 messages.error(request, "Unauthorized action.")
-#                 return redirect("blocked-dates")
-
-#             blocked.save()
-
-#             messages.success(
-#                 request,
-#                 "Dates blocked successfully!"
-#             )
-
-#             return redirect("blocked-dates")
-
-#     else:
-#         form = BlockedDateForm()
-#         form.fields["farmhouse"].queryset = \
-#             request.user.farmhouses.all()
-
-#     return render(
-#         request,
-#         "farmhouse_admin/blocked/form.html",
-#         {"form": form}
-#     )
-# @owner_required
-# def owner_blocked_dates_update(request, pk):
-
-#     blocked = get_object_or_404(
-#         BlockedDate,
-#         pk=pk,
-#         farmhouse__user=request.user
-#     )
-
-#     if request.method == "POST":
-#         form = BlockedDateForm(request.POST, instance=blocked)
-#         form.fields["farmhouse"].queryset = \
-#             request.user.farmhouses.all()
-
-#         if form.is_valid():
-#             form.save()
-
-#             messages.success(
-#                 request,
-#                 "Blocked dates updated!"
-#             )
-
-#             return redirect("blocked-dates")
-
-#     else:
-#         form = BlockedDateForm(instance=blocked)
-#         form.fields["farmhouse"].queryset = \
-#             request.user.farmhouses.all()
-
-#     return render(
-#         request,
-#         "farmhouse_admin/blocked/form.html",
-#         {"form": form}
-#     )
-
 
 
 @owner_required
@@ -1497,215 +1362,201 @@ def owner_payment_policy_delete(request, pk):
 
 
 
+from decimal import Decimal, ROUND_HALF_UP
+
+from django.contrib import messages
+from django.db import transaction
+from django.http import JsonResponse
+from django.shortcuts import get_object_or_404, redirect, render
+
+from .forms import ownerBookingForm
+# from .models import Booking
+
 
 @owner_required
 def owner_booking_create(request):
 
-    # if request.headers.get("x-requested-with") == "XMLHttpRequest":
-    if request.method == "GET" and request.headers.get("x-requested-with") == "XMLHttpRequest":
+    # AJAX: Return booked dates for the selected farmhouse.
+    if (
+        request.headers.get("x-requested-with") == "XMLHttpRequest"
+        and request.GET.get("farmhouse_id")
+    ):
 
         farmhouse_id = request.GET.get("farmhouse_id")
 
-        if not farmhouse_id:
-            return JsonResponse([], safe=False)
-
-        bookings = Booking.objects.filter(
+        confirmed_bookings = Booking.objects.filter(
             farmhouse_id=farmhouse_id,
             status="confirmed"
         )
 
-        blocked = []
+        blocked_dates = []
 
-        for booking in bookings:
-            start_date = booking.check_in
-            end_date = booking.check_out - timedelta(days=1)  # 🔥 block only nights
+        for booking in confirmed_bookings:
 
-            if end_date >= start_date:
-                blocked.append({
-                    "from": start_date.strftime("%Y-%m-%d"),
-                    # "to": end_date.strftime("%Y-%m-%d"),
-                    # "to": booking.check_out - timedelta(days=1)
-                    "to": (booking.check_out - timedelta(days=1)).strftime("%Y-%m-%d")
-                })
+            # Checkout date is not occupied.
+            blocked_dates.append({
+                "from": booking.check_in.strftime("%Y-%m-%d"),
+                "to": (
+                    booking.check_out - timedelta(days=1)
+                ).strftime("%Y-%m-%d"),
+            })
 
-        return JsonResponse(blocked, safe=False)
-
+        return JsonResponse({
+            "blocked_dates": blocked_dates
+        })
 
     if request.method == "POST":
 
-        # form = ownerBookingForm(request.POST)
-        form = ownerBookingForm(request.POST, user=request.user)
-        form.fields["farmhouse"].queryset = Farmhouse.objects.filter(user=request.user)
-        
-        
+        form = ownerBookingForm(
+            request.POST,
+            user=request.user
+        )
+
         if form.is_valid():
 
-            ########################################
-            # DO NOT SAVE YET
-            ########################################
-            booking = form.save(commit=False)
-            # booking.user = request.user 
-            booking.user = form.cleaned_data["user"]
+            cleaned_data = form.cleaned_data
 
-            ########################################
-            # GET PRICING
-            ########################################
-            farmhouse = booking.farmhouse
-            pricing = farmhouse.pricing
+            farmhouse = cleaned_data["farmhouse"]
+            check_in = cleaned_data["check_in"]
+            check_out = cleaned_data["check_out"]
 
-            start = booking.check_in
-            end = booking.check_out
-
-            subtotal = Decimal("0.00")
-
-
-            # while start < end:
-            #     subtotal += farmhouse.get_price_by_date(start)
-            #     start += timedelta(days=1)
-            
-            while start < end:
-                price = farmhouse.get_price_by_date(start) or 0
-                subtotal += Decimal(str(price))
-                start += timedelta(days=1)
-                
-            # while start < end:
-
-            #     if pricing.sale_price and pricing.sale_price > 0:
-            #         subtotal += pricing.sale_price
-
-            #     elif start.weekday() in [5, 6]:
-            #         subtotal += pricing.weekend_price
-
-            #     else:
-            #         subtotal += pricing.normal_day_price
-
-            #     start += timedelta(days=1)
-
-            ########################################
-            # EXTRA GUEST
-            ########################################
-            # subtotal += booking.extra_guest_count * pricing.extra_guest_price
-            subtotal += Decimal(booking.extra_guest_count or 0) * pricing.extra_guest_price
-
-            ########################################
-            # COUPON
-            ########################################
-            # discount = Decimal("0.00")
-
-            # if booking.coupon_applied:
-            #     coupon = booking.coupon_applied
-
-            #     if coupon.is_active and subtotal >= coupon.min_booking_amount:
-            #         discount = coupon.calculate_discount(subtotal)
-
-
-
-
-            # =========================
-            # COUPON DISCOUNT
-            # =========================
-            coupon_discount = Decimal("0.00")
-
-            if booking.coupon_applied:
-                coupon = booking.coupon_applied
-
-                if coupon.is_active and subtotal >= coupon.min_booking_amount:
-                    coupon_discount = coupon.calculate_discount(subtotal)
-
-          
-            # =========================
-            # ADMIN DISCOUNT (%)
-            # =========================
-            admin_percent = booking.admin_discount or Decimal("0.00")
-
-            admin_discount_amount = (
-                subtotal * admin_percent / Decimal("100")
-            ).quantize(Decimal("0.01"))
-
-            # =========================
-            # TOTAL DISCOUNT
-            # =========================
-            total_discount = coupon_discount + admin_discount_amount
-            # admin_discount = booking.admin_discount or Decimal("0.00")
-
-            # =========================
-            # TOTAL DISCOUNT
-            # =========================
-            # total_discount = coupon_discount + admin_discount
-
-            # SAFETY CHECK
-            if total_discount > subtotal:
-                total_discount = subtotal
-
-
-            ########################################
-            # FINAL AMOUNTS
-            ########################################
-            booking.sub_total = subtotal
-            booking.disc_price = total_discount
-            booking.tax_price = Decimal("0.00")   # add GST if needed
-            # booking.total_amount = subtotal - discount
-            # booking.remaining_amount = booking.total_amount
-
-
-            # booking.total_amount = subtotal - total_discount
-            booking.total_amount = (subtotal - total_discount).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
-
-            # =========================
-            # ADVANCE LOGIC ✅
-            # =========================
-            advance = booking.advance_amount or Decimal("0.00")
-
-            # prevent overpay
-            if advance > booking.total_amount:
-                advance = booking.total_amount
-
-            # booking.remaining_amount = booking.total_amount - advance
-            
-            booking.remaining_amount = (
-                booking.total_amount - advance
-            ).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
-                        
-            ########################################
-            # PREVENT DOUBLE BOOKING
-            ########################################
-            # overlap = Booking.objects.filter(
-            #     farmhouse=farmhouse,
-            #     status="confirmed",
-            #     check_in__lt=booking.check_out,
-            #     check_out__gt=booking.check_in
-            # ).exists()
-            
-            
-            overlap = Booking.objects.filter(
+            # Check whether these dates overlap with a confirmed booking.
+            overlapping_booking = Booking.objects.filter(
                 farmhouse=farmhouse,
-                status="confirmed"
-            ).filter(
-                check_in__lt=booking.check_out,
-                check_out__gt=booking.check_in
+                status="confirmed",
+                check_in__lt=check_out,
+                check_out__gt=check_in
             ).exists()
-            if overlap:
-                messages.error(request, "Selected dates already booked.")
+
+            if overlapping_booking:
+
+                messages.error(
+                    request,
+                    "This farmhouse is already booked for the selected dates."
+                )
+
                 return render(
                     request,
-                    "farmhouse_admin/bookings/form.html",
+                    "owner/booking/owner_booking_form.html",
                     {"form": form}
                 )
 
-            ########################################
-            # SAVE
-            ########################################
-            with transaction.atomic():
-                booking.save()
+            # Calculate booking price.
+            pricing = farmhouse.pricing
 
-                transaction.on_commit(
-                    lambda: booking.send_booking_email("pending", request)
+            subtotal = Decimal("0.00")
+
+            current_date = check_in
+
+            while current_date < check_out:
+
+                daily_price = farmhouse.get_price_by_date(current_date)
+
+                subtotal += Decimal(str(daily_price))
+
+                current_date += timedelta(days=1)
+
+            # Extra guest charges.
+            extra_guest_count = cleaned_data.get(
+                "extra_guest_count"
+            ) or 0
+
+            if extra_guest_count:
+                subtotal += (
+                    Decimal(str(extra_guest_count))
+                    * Decimal(str(pricing.extra_guest_price))
                 )
 
-            messages.success(request, "Booking created successfully!")
+            # Coupon discount.
+            coupon = cleaned_data.get("coupon_applied")
+
+            coupon_discount = Decimal("0.00")
+
+            if coupon and coupon.is_active:
+
+                if subtotal >= Decimal(str(coupon.min_booking_amount)):
+
+                    coupon_discount = (
+                        subtotal
+                        * Decimal(str(coupon.discount_percentage))
+                        / Decimal("100")
+                    )
+
+            # Admin discount.
+            admin_discount = cleaned_data.get(
+                "admin_discount"
+            ) or Decimal("0.00")
+
+            admin_discount = Decimal(str(admin_discount))
+
+            total_discount = coupon_discount + admin_discount
+
+            if total_discount > subtotal:
+                total_discount = subtotal
+
+            # Final amount.
+            total_amount = subtotal - total_discount
+
+            total_amount = total_amount.quantize(
+                Decimal("0.01"),
+                rounding=ROUND_HALF_UP
+            )
+
+            subtotal = subtotal.quantize(
+                Decimal("0.01"),
+                rounding=ROUND_HALF_UP
+            )
+
+            total_discount = total_discount.quantize(
+                Decimal("0.01"),
+                rounding=ROUND_HALF_UP
+            )
+
+            # Advance and remaining amount.
+            advance_amount = cleaned_data.get(
+                "advance_amount"
+            ) or Decimal("0.00")
+
+            advance_amount = Decimal(str(advance_amount))
+
+            if advance_amount > total_amount:
+                advance_amount = total_amount
+
+            remaining_amount = total_amount - advance_amount
+
+            # Create/link the user only after validation and date checks.
+            # The transaction prevents a newly created user being left behind
+            # if saving the booking fails.
+            with transaction.atomic():
+
+                booking = form.save(commit=False)
+
+                booking.sub_total = subtotal
+                booking.disc_price = total_discount
+                booking.tax_price = Decimal("0.00")
+                booking.total_amount = total_amount
+                booking.advance_amount = advance_amount
+                booking.remaining_amount = remaining_amount
+
+                booking.save()
+                form.save_m2m()
+
+                transaction.on_commit(
+                    lambda: booking.send_booking_email(
+                        "pending",
+                        request
+                    )
+                )
+
+            messages.success(
+                request,
+                "Booking created successfully!"
+            )
+
             return redirect("admin-bookings")
 
     else:
+
         form = ownerBookingForm(user=request.user)
 
     return render(
@@ -1713,14 +1564,276 @@ def owner_booking_create(request):
         "farmhouse_admin/bookings/form.html",
         {"form": form}
     )
+# @owner_required
+# def owner_booking_create(request):
+
+#     # if request.headers.get("x-requested-with") == "XMLHttpRequest":
+#     if request.method == "GET" and request.headers.get("x-requested-with") == "XMLHttpRequest":
+
+#         farmhouse_id = request.GET.get("farmhouse_id")
+
+#         if not farmhouse_id:
+#             return JsonResponse([], safe=False)
+
+#         bookings = Booking.objects.filter(
+#             farmhouse_id=farmhouse_id,
+#             status="confirmed"
+#         )
+
+#         blocked = []
+
+#         for booking in bookings:
+#             start_date = booking.check_in
+#             end_date = booking.check_out - timedelta(days=1)  # 🔥 block only nights
+
+#             if end_date >= start_date:
+#                 blocked.append({
+#                     "from": start_date.strftime("%Y-%m-%d"),
+#                     # "to": end_date.strftime("%Y-%m-%d"),
+#                     # "to": booking.check_out - timedelta(days=1)
+#                     "to": (booking.check_out - timedelta(days=1)).strftime("%Y-%m-%d")
+#                 })
+
+#         return JsonResponse(blocked, safe=False)
+
+
+#     if request.method == "POST":
+
+#         # form = ownerBookingForm(request.POST)
+#         form = ownerBookingForm(request.POST, user=request.user)
+#         form.fields["farmhouse"].queryset = Farmhouse.objects.filter(user=request.user)
+        
+        
+#         if form.is_valid():
+
+#             ########################################
+#             # DO NOT SAVE YET
+#             ########################################
+#             booking = form.save(commit=False)
+#             # booking.user = request.user 
+#             booking.user = form.cleaned_data["user"]
+
+#             ########################################
+#             # GET PRICING
+#             ########################################
+#             farmhouse = booking.farmhouse
+#             pricing = farmhouse.pricing
+
+#             start = booking.check_in
+#             end = booking.check_out
+
+#             subtotal = Decimal("0.00")
+
+
+#             # while start < end:
+#             #     subtotal += farmhouse.get_price_by_date(start)
+#             #     start += timedelta(days=1)
+            
+#             while start < end:
+#                 price = farmhouse.get_price_by_date(start) or 0
+#                 subtotal += Decimal(str(price))
+#                 start += timedelta(days=1)
+                
+#             # while start < end:
+
+#             #     if pricing.sale_price and pricing.sale_price > 0:
+#             #         subtotal += pricing.sale_price
+
+#             #     elif start.weekday() in [5, 6]:
+#             #         subtotal += pricing.weekend_price
+
+#             #     else:
+#             #         subtotal += pricing.normal_day_price
+
+#             #     start += timedelta(days=1)
+
+#             ########################################
+#             # EXTRA GUEST
+#             ########################################
+#             # subtotal += booking.extra_guest_count * pricing.extra_guest_price
+#             subtotal += Decimal(booking.extra_guest_count or 0) * pricing.extra_guest_price
+
+#             ########################################
+#             # COUPON
+#             ########################################
+#             # discount = Decimal("0.00")
+
+#             # if booking.coupon_applied:
+#             #     coupon = booking.coupon_applied
+
+#             #     if coupon.is_active and subtotal >= coupon.min_booking_amount:
+#             #         discount = coupon.calculate_discount(subtotal)
 
 
 
+
+#             # =========================
+#             # COUPON DISCOUNT
+#             # =========================
+#             coupon_discount = Decimal("0.00")
+
+#             if booking.coupon_applied:
+#                 coupon = booking.coupon_applied
+
+#                 if coupon.is_active and subtotal >= coupon.min_booking_amount:
+#                     coupon_discount = coupon.calculate_discount(subtotal)
+
+          
+#             # =========================
+#             # ADMIN DISCOUNT (%)
+#             # =========================
+#             admin_percent = booking.admin_discount or Decimal("0.00")
+
+#             admin_discount_amount = (
+#                 subtotal * admin_percent / Decimal("100")
+#             ).quantize(Decimal("0.01"))
+
+#             # =========================
+#             # TOTAL DISCOUNT
+#             # =========================
+#             total_discount = coupon_discount + admin_discount_amount
+#             # admin_discount = booking.admin_discount or Decimal("0.00")
+
+#             # =========================
+#             # TOTAL DISCOUNT
+#             # =========================
+#             # total_discount = coupon_discount + admin_discount
+
+#             # SAFETY CHECK
+#             if total_discount > subtotal:
+#                 total_discount = subtotal
+
+
+#             ########################################
+#             # FINAL AMOUNTS
+#             ########################################
+#             booking.sub_total = subtotal
+#             booking.disc_price = total_discount
+#             booking.tax_price = Decimal("0.00")   # add GST if needed
+#             # booking.total_amount = subtotal - discount
+#             # booking.remaining_amount = booking.total_amount
+
+
+#             # booking.total_amount = subtotal - total_discount
+#             booking.total_amount = (subtotal - total_discount).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+
+#             # =========================
+#             # ADVANCE LOGIC ✅
+#             # =========================
+#             advance = booking.advance_amount or Decimal("0.00")
+
+#             # prevent overpay
+#             if advance > booking.total_amount:
+#                 advance = booking.total_amount
+
+#             # booking.remaining_amount = booking.total_amount - advance
+            
+#             booking.remaining_amount = (
+#                 booking.total_amount - advance
+#             ).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+                        
+#             ########################################
+#             # PREVENT DOUBLE BOOKING
+#             ########################################
+#             # overlap = Booking.objects.filter(
+#             #     farmhouse=farmhouse,
+#             #     status="confirmed",
+#             #     check_in__lt=booking.check_out,
+#             #     check_out__gt=booking.check_in
+#             # ).exists()
+            
+            
+#             overlap = Booking.objects.filter(
+#                 farmhouse=farmhouse,
+#                 status="confirmed"
+#             ).filter(
+#                 check_in__lt=booking.check_out,
+#                 check_out__gt=booking.check_in
+#             ).exists()
+#             if overlap:
+#                 messages.error(request, "Selected dates already booked.")
+#                 return render(
+#                     request,
+#                     "farmhouse_admin/bookings/form.html",
+#                     {"form": form}
+#                 )
+
+#             ########################################
+#             # SAVE
+#             ########################################
+#             with transaction.atomic():
+#                 booking.save()
+
+#                 transaction.on_commit(
+#                     lambda: booking.send_booking_email("pending", request)
+#                 )
+
+#             messages.success(request, "Booking created successfully!")
+#             return redirect("admin-bookings")
+
+#     else:
+#         form = ownerBookingForm(user=request.user)
+
+#     return render(
+#         request,
+#         "farmhouse_admin/bookings/form.html",
+#         {"form": form}
+#     )
+
+
+
+
+# @owner_required
+# def owner_booking_update(request, pk):
+    
+#     booking = get_object_or_404(Booking, pk=pk , farmhouse__user=request.user)
+
+#     old_status = booking.status
+
+#     if request.method == "POST":
+
+#         form = ownerBookingForm(
+#             request.POST,
+#             instance=booking
+#         )
+
+#         if form.is_valid():
+
+#             booking = form.save()
+
+#             if old_status != booking.status:
+
+#                 transaction.on_commit(
+#                     lambda: booking.send_booking_email(
+#                         booking.status,
+#                         request
+#                     )
+#                 )
+                
+#             messages.success(
+#                 request,
+#                 "Booking updated!"
+#             )
+            
+#             return redirect("admin-bookings")
+
+#     else:
+#         form = ownerBookingForm(instance=booking)
+
+#     return render(
+#         request,
+#         "farmhouse_admin/bookings/form.html",
+#         {"form": form}
+#     )
 
 @owner_required
 def owner_booking_update(request, pk):
-    
-    booking = get_object_or_404(Booking, pk=pk , farmhouse__user=request.user)
+
+    booking = get_object_or_404(
+        Booking,
+        pk=pk,
+        farmhouse__user=request.user
+    )
 
     old_status = booking.status
 
@@ -1728,39 +1841,167 @@ def owner_booking_update(request, pk):
 
         form = ownerBookingForm(
             request.POST,
-            instance=booking
+            instance=booking,
+            user=request.user
         )
 
         if form.is_valid():
 
-            booking = form.save()
+            cleaned_data = form.cleaned_data
 
-            if old_status != booking.status:
+            farmhouse = cleaned_data["farmhouse"]
+            check_in = cleaned_data["check_in"]
+            check_out = cleaned_data["check_out"]
 
-                transaction.on_commit(
-                    lambda: booking.send_booking_email(
-                        booking.status,
-                        request
-                    )
+            # Check overlapping confirmed bookings.
+            overlapping_booking = Booking.objects.filter(
+                farmhouse=farmhouse,
+                status="confirmed",
+                check_in__lt=check_out,
+                check_out__gt=check_in
+            ).exclude(
+                pk=booking.pk
+            ).exists()
+
+            if overlapping_booking:
+
+                messages.error(
+                    request,
+                    "This farmhouse is already booked for the selected dates."
                 )
-                
+
+                return render(
+                    request,
+                    "owner/booking/owner_booking_form.html",
+                    {"form": form, "booking": booking}
+                )
+
+            # Calculate booking price.
+            pricing = farmhouse.pricing
+
+            subtotal = Decimal("0.00")
+
+            current_date = check_in
+
+            while current_date < check_out:
+
+                daily_price = farmhouse.get_price_by_date(current_date)
+
+                subtotal += Decimal(str(daily_price))
+
+                current_date += timedelta(days=1)
+
+            # Extra guest charges.
+            extra_guest_count = cleaned_data.get(
+                "extra_guest_count"
+            ) or 0
+
+            if extra_guest_count:
+                subtotal += (
+                    Decimal(str(extra_guest_count))
+                    * Decimal(str(pricing.extra_guest_price))
+                )
+
+            # Coupon discount.
+            coupon = cleaned_data.get("coupon_applied")
+
+            coupon_discount = Decimal("0.00")
+
+            if coupon and coupon.is_active:
+
+                if subtotal >= Decimal(str(coupon.min_booking_amount)):
+
+                    coupon_discount = (
+                        subtotal
+                        * Decimal(str(coupon.discount_percentage))
+                        / Decimal("100")
+                    )
+
+            # Admin discount.
+            admin_discount = cleaned_data.get(
+                "admin_discount"
+            ) or Decimal("0.00")
+
+            admin_discount = Decimal(str(admin_discount))
+
+            total_discount = coupon_discount + admin_discount
+
+            if total_discount > subtotal:
+                total_discount = subtotal
+
+            # Final amount.
+            total_amount = (subtotal - total_discount).quantize(
+                Decimal("0.01"),
+                rounding=ROUND_HALF_UP
+            )
+
+            subtotal = subtotal.quantize(
+                Decimal("0.01"),
+                rounding=ROUND_HALF_UP
+            )
+
+            total_discount = total_discount.quantize(
+                Decimal("0.01"),
+                rounding=ROUND_HALF_UP
+            )
+
+            # Advance and remaining amount.
+            advance_amount = cleaned_data.get(
+                "advance_amount"
+            ) or Decimal("0.00")
+
+            advance_amount = Decimal(str(advance_amount))
+
+            if advance_amount > total_amount:
+                advance_amount = total_amount
+
+            remaining_amount = total_amount - advance_amount
+
+            with transaction.atomic():
+
+                updated_booking = form.save(commit=False)
+
+                updated_booking.sub_total = subtotal
+                updated_booking.disc_price = total_discount
+                updated_booking.tax_price = Decimal("0.00")
+                updated_booking.total_amount = total_amount
+                updated_booking.advance_amount = advance_amount
+                updated_booking.remaining_amount = remaining_amount
+
+                updated_booking.save()
+                form.save_m2m()
+
+                if old_status != updated_booking.status:
+
+                    transaction.on_commit(
+                        lambda: updated_booking.send_booking_email(
+                            updated_booking.status,
+                            request
+                        )
+                    )
+
             messages.success(
                 request,
-                "Booking updated!"
+                "Booking updated successfully!"
             )
-            
+
             return redirect("admin-bookings")
 
     else:
-        form = ownerBookingForm(instance=booking)
+
+        form = ownerBookingForm(
+            instance=booking,
+            user=request.user
+        )
 
     return render(
         request,
         "farmhouse_admin/bookings/form.html",
-        {"form": form}
+        {
+            "form": form,
+            "booking": booking
+        }
     )
-
-
 @owner_required
 def owner_booking_cancel(request, pk):
     booking = get_object_or_404(Booking, pk=pk , farmhouse__user=request.user)
@@ -2380,51 +2621,6 @@ from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer
 from reportlab.lib.styles import getSampleStyleSheet
 from reportlab.lib.pagesizes import A4
 
-# @login_required
-# def download_coupon(request, coupon_id):
-
-#     coupon = get_object_or_404(Coupon, id=coupon_id)
-
-#     if not coupon.is_valid():
-#         return HttpResponse("Expired", status=400)
-
-#     # ✅ Response as PDF
-#     response = HttpResponse(content_type='application/pdf')
-#     response['Content-Disposition'] = f'attachment; filename="{coupon.code}.pdf"'
-
-#     # ✅ Create PDF
-#     doc = SimpleDocTemplate(response, pagesize=A4)
-#     styles = getSampleStyleSheet()
-
-#     content = []
-
-#     # 🎫 Title
-#     content.append(Paragraph("<b>FARMHOUSE COUPON</b>", styles['Title']))
-#     content.append(Spacer(1, 20))
-
-#     # 🎯 Coupon details
-#     content.append(Paragraph(f"<b>Code:</b> {coupon.code}", styles['Normal']))
-#     content.append(Spacer(1, 10))
-
-#     discount_text = (
-#         f"₹{coupon.discount_value}"
-#         if coupon.discount_type == "flat"
-#         else f"{coupon.discount_value}% OFF"
-#     )
-
-#     content.append(Paragraph(f"<b>Discount:</b> {discount_text}", styles['Normal']))
-#     content.append(Spacer(1, 10))
-
-#     content.append(Paragraph(f"<b>Valid Till:</b> {coupon.end_date}", styles['Normal']))
-#     content.append(Spacer(1, 20))
-
-#     content.append(Paragraph("Use this coupon while booking your farmhouse.", styles['Normal']))
-
-#     # ✅ Build PDF
-#     doc.build(content)
-
-#     return response
-
 
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404
@@ -2482,116 +2678,6 @@ def download_coupon(request, coupon_id):
     pisa.CreatePDF(html, dest=response)
 
     return response
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-# @login_required
-# def download_coupon(request, coupon_id):
-
-#     coupon = get_object_or_404(Coupon, id=coupon_id)
-
-#     if not coupon.is_valid():
-#         return HttpResponse("Expired", status=400)
-
-#     response = HttpResponse(content_type='application/pdf')
-#     response['Content-Disposition'] = f'attachment; filename="{coupon.code}.pdf"'
-
-#     doc = SimpleDocTemplate(response, pagesize=A4)
-
-#     styles = getSampleStyleSheet()
-
-#     # 🎨 Custom Styles
-#     title_style = ParagraphStyle(
-#         'title',
-#         parent=styles['Title'],
-#         alignment=1,
-#         textColor=colors.HexColor("#ff7a00")
-#     )
-
-#     subtitle_style = ParagraphStyle(
-#         'subtitle',
-#         parent=styles['Normal'],
-#         alignment=1,
-#         fontSize=12,
-#         textColor=colors.grey
-#     )
-
-#     content_style = ParagraphStyle(
-#         'content',
-#         parent=styles['Normal'],
-#         alignment=1,
-#         fontSize=14
-#     )
-
-#     elements = []
-
-#     # 🎫 TITLE
-#     elements.append(Spacer(1, 80))
-#     elements.append(Paragraph("🎫 FARMHOUSE COUPON", title_style))
-#     elements.append(Spacer(1, 10))
-
-#     elements.append(Paragraph("Exclusive Offer Just For You", subtitle_style))
-#     elements.append(Spacer(1, 30))
-
-#     # 🎯 COUPON BOX
-#     discount_text = (
-#         f"₹{coupon.discount_value}"
-#         if coupon.discount_type == "flat"
-#         else f"{coupon.discount_value}% OFF"
-#     )
-
-#     table_data = [
-#         ["COUPON CODE", coupon.code],
-#         ["DISCOUNT", discount_text],
-#         ["VALID TILL", str(coupon.end_date)],
-#     ]
-
-#     table = Table(table_data, colWidths=[200, 200])
-
-#     table.setStyle(TableStyle([
-#         ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#ff7a00")),
-#         ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-
-#         ("BACKGROUND", (0, 1), (-1, -1), colors.whitesmoke),
-
-#         ("GRID", (0, 0), (-1, -1), 1, colors.grey),
-
-#         ("ALIGN", (0, 0), (-1, -1), "CENTER"),
-
-#         ("FONTNAME", (0, 0), (-1, -1), "Helvetica-Bold"),
-#         ("BOTTOMPADDING", (0, 0), (-1, -1), 12),
-#     ]))
-
-#     elements.append(table)
-#     elements.append(Spacer(1, 40))
-
-#     # 🎉 FOOTER
-#     elements.append(Paragraph("Use this coupon while booking your farmhouse", content_style))
-#     elements.append(Spacer(1, 10))
-
-#     elements.append(Paragraph("Enjoy your stay! 🌿", subtitle_style))
-
-#     doc.build(elements)
-
-#     return response
-
 
 
 

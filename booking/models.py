@@ -112,13 +112,17 @@ class Booking(models.Model):
         max_digits=10,
         decimal_places=2,
         default=Decimal("0.00"),
-        help_text="Manual discount by admin"
+        help_text="Manual discount by admin",
+        null =True,
+        blank=True
     )
     
     admin_amount =  models.DecimalField(
         max_digits=10,
         decimal_places=2,
         default=Decimal("0.00"),
+            blank=True,
+    null=True,
         help_text="Flat discount amount (e.g. ₹500)"
     )
     

@@ -1,4 +1,621 @@
+
 {% extends "farmhouse_admin/base.html" %}
+{% block content %}
+
+<link rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+
+<div class="container-fluid">
+
+    <!-- HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold">
+            {% if form.instance.pk %}
+                Update Booking
+            {% else %}
+                Create Booking
+            {% endif %}
+        </h2>
+
+        <a href="{% url 'admin-bookings' %}"
+           class="btn btn-outline-dark">
+            ← Back
+        </a>
+    </div>
+
+    <!-- FORM ERRORS -->
+    {% if form.errors %}
+    <div class="alert alert-danger">
+        <strong>Form Errors:</strong>
+        <ul class="mb-0">
+            {% for field in form %}
+                {% for error in field.errors %}
+                    <li>{{ field.label }}: {{ error }}</li>
+                {% endfor %}
+            {% endfor %}
+
+            {% for error in form.non_field_errors %}
+                <li>{{ error }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+
+    <form method="post">
+        {% csrf_token %}
+
+        <div class="row g-4">
+
+            <!-- LEFT SIDE -->
+            <div class="col-lg-6">
+
+                <!-- GUEST DETAILS -->
+                <div class="card shadow-sm">
+                    <div class="card-body">
+
+                        <h4>Guest Details</h4>
+                        <hr>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">
+                                Select Existing User
+                            </label>
+
+                            <select id="id_user"
+                                    name="user"
+                                    class="form-select">
+
+                                <option value="">Create a new guest</option>
+
+                                {% for u in form.fields.user.queryset %}
+                                    <option value="{{ u.pk }}"
+                                        data-username="{{ u.username|default:'' }}"
+                                        data-email="{{ u.email|default:'' }}"
+                                        data-phone="{% if u.phone_number %}{{ u.phone_number }}{% elif u.phone %}{{ u.phone }}{% elif u.mobile_number %}{{ u.mobile_number }}{% elif u.mobile %}{{ u.mobile }}{% endif %}"
+                                        {% if form.data.user == u.pk|stringformat:"s" or form.instance.user_id == u.pk %}selected{% endif %}>
+                                        {{ u.username|default:u.email }} ({{ u.email }})
+                                    </option>
+                                {% endfor %}
+
+                            </select>
+                        </div>
+
+                        <div class="alert alert-info py-2">
+                            Select an existing user or enter new guest details below.
+                        </div>
+
+                        <!-- GUEST NAME -->
+                        <div class="mb-3">
+                            <label class="form-label">Guest Name</label>
+                            <input type="text"
+                                   id="id_guest_name"
+                                   name="guest_name"
+                                   class="form-control"
+                                   placeholder="Enter guest name"
+                                   value="{{ form.guest_name.value|default:'' }}">
+                            {% for error in form.guest_name.errors %}
+                                <small class="text-danger">{{ error }}</small>
+                            {% endfor %}
+                        </div>
+
+                        <!-- EMAIL -->
+                        <div class="mb-3">
+                            <label class="form-label">Email Address</label>
+                            <input type="email"
+                                   id="id_guest_email"
+                                   name="guest_email"
+                                   class="form-control"
+                                   placeholder="Enter email address"
+                                   value="{{ form.guest_email.value|default:'' }}">
+                            {% for error in form.guest_email.errors %}
+                                <small class="text-danger">{{ error }}</small>
+                            {% endfor %}
+                        </div>
+
+                        <!-- PHONE -->
+                        <div class="mb-3">
+                            <label class="form-label">Phone Number</label>
+                            <input type="text"
+                                   id="id_guest_phone"
+                                   name="guest_phone"
+                                   class="form-control"
+                                   placeholder="Enter phone number"
+                                   value="{{ form.guest_phone.value|default:'' }}">
+                            {% for error in form.guest_phone.errors %}
+                                <small class="text-danger">{{ error }}</small>
+                            {% endfor %}
+                        </div>
+
+                        <!-- PASSWORD -->
+                        <div class="mb-3" id="password-section">
+                            <label class="form-label">
+                                New User Password
+                            </label>
+
+                            {{ form.guest_password }}
+
+                            <small class="text-muted">
+                                Set a password for the newly created guest account.
+                            </small>
+
+                            {% for error in form.guest_password.errors %}
+                                <small class="text-danger d-block">{{ error }}</small>
+                            {% endfor %}
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- STAY INFO -->
+                <div class="card shadow-sm mt-4">
+                    <div class="card-body">
+
+                        <h4>Stay Info</h4>
+                        <hr>
+
+                        <div class="mb-3">
+                            {{ form.farmhouse.label_tag }}
+                            {{ form.farmhouse }}
+                        </div>
+
+                        <div class="row mt-3">
+                            <div class="col-md-6">
+                                {{ form.check_in.label_tag }}
+                                {{ form.check_in }}
+                            </div>
+
+                            <div class="col-md-6">
+                                {{ form.check_out.label_tag }}
+                                {{ form.check_out }}
+                            </div>
+                        </div>
+
+                        <div class="row mt-3">
+                            <div class="col-md-6">
+                                {{ form.guest_count.label_tag }}
+                                {{ form.guest_count }}
+                            </div>
+
+                            <div class="col-md-6">
+                                {{ form.extra_guest_count.label_tag }}
+                                {{ form.extra_guest_count }}
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- RIGHT SIDE -->
+            <div class="col-lg-6">
+
+                <!-- PAYMENT INFO -->
+                <div class="card shadow-sm">
+                    <div class="card-body">
+
+                        <h4>Payment Info</h4>
+                        <hr>
+
+                        <div class="mb-3">
+                            {{ form.coupon_applied.label_tag }}
+                            {{ form.coupon_applied }}
+                        </div>
+
+                        <hr>
+
+                        <div class="mb-3">
+                            <label class="form-label">Admin Discount (%)</label>
+                            {{ form.admin_discount }}
+                        </div>
+
+                        <hr>
+
+                        <div class="mb-3">
+                            <label class="form-label">Advance Paid (₹)</label>
+                            {{ form.advance_amount }}
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- BOOKING SUMMARY -->
+                <div class="card border-0 shadow-sm rounded-4 my-4 overflow-hidden">
+
+                    <div class="bg-dark text-white px-4 py-3">
+                        <h5 class="mb-0 fw-semibold">Booking Summary</h5>
+                    </div>
+
+                    <div class="card-body p-4">
+
+                        <div class="d-flex justify-content-between mb-3">
+                            <span class="text-muted">Subtotal</span>
+                            <h6>₹ <span id="subtotal">0</span></h6>
+                        </div>
+
+                        <div class="d-flex justify-content-between mb-3">
+                            <span class="text-danger">Coupon Discount</span>
+                            <h6 class="text-danger">
+                                - ₹ <span id="coupon_discount">0</span>
+                            </h6>
+                        </div>
+
+                        <div class="d-flex justify-content-between mb-3">
+                            <span class="text-warning">Admin Discount</span>
+                            <h6 class="text-warning">
+                                ₹ <span id="admin_discount_display">0</span>
+                                (<span id="admin_percent_display">0</span>%)
+                            </h6>
+                        </div>
+
+                        <div class="d-flex justify-content-between mb-3">
+                            <span class="text-info">Advance Paid</span>
+                            <h6 class="text-info">
+                                ₹ <span id="advance_paid">0</span>
+                            </h6>
+                        </div>
+
+                        <div class="d-flex justify-content-between mb-4">
+                            <span class="text-danger">Remaining Amount</span>
+                            <h6 class="text-danger">
+                                ₹ <span id="remaining_amount">0</span>
+                            </h6>
+                        </div>
+
+                        <hr>
+
+                        <div class="d-flex justify-content-between mb-4">
+                            <span class="fs-5 fw-bold">Total Amount</span>
+                            <h4 class="text-success fw-bold">
+                                ₹ <span id="total">0</span>
+                            </h4>
+                        </div>
+
+                        <div class="mt-4">
+                            {{ form.special_requests.label_tag }}
+                            {{ form.special_requests }}
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- STATUS -->
+                <div class="card shadow-sm mt-4 border-warning">
+                    <div class="card-body">
+
+                        <h4>Status</h4>
+                        <hr>
+
+                        <div class="mb-3">
+                            {{ form.status.label_tag }}
+                            {{ form.status }}
+                        </div>
+
+                        <div class="mb-3">
+                            {{ form.payment_method.label_tag }}
+                            {{ form.payment_method }}
+                        </div>
+
+                        <div class="mb-3">
+                            {{ form.payment_status.label_tag }}
+                            {{ form.payment_status }}
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="mt-4 mb-4">
+            <button type="submit"
+                    class="btn btn-warning btn-lg px-5 text-white">
+                Save Booking
+            </button>
+        </div>
+
+    </form>
+
+</div>
+
+
+<!-- USER SELECTION -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const userSelect = document.getElementById("id_user");
+
+    const guestName = document.getElementById("id_guest_name");
+    const guestEmail = document.getElementById("id_guest_email");
+    const guestPhone = document.getElementById("id_guest_phone");
+
+    const passwordSection = document.getElementById("password-section");
+    const passwordInput = document.getElementById("id_guest_password");
+
+    function updateUserDetails() {
+
+        const selectedOption = userSelect.options[userSelect.selectedIndex];
+
+        if (selectedOption && selectedOption.value !== "") {
+
+            guestName.value = selectedOption.dataset.username || "";
+            guestEmail.value = selectedOption.dataset.email || "";
+            guestPhone.value = selectedOption.dataset.phone || "";
+
+            guestName.readOnly = true;
+            guestEmail.readOnly = true;
+            guestPhone.readOnly = true;
+
+            guestName.classList.add("bg-light");
+            guestEmail.classList.add("bg-light");
+            guestPhone.classList.add("bg-light");
+
+            passwordSection.style.display = "none";
+
+            if (passwordInput) {
+                passwordInput.required = false;
+                passwordInput.value = "";
+            }
+
+        } else {
+
+            guestName.readOnly = false;
+            guestEmail.readOnly = false;
+            guestPhone.readOnly = false;
+
+            guestName.classList.remove("bg-light");
+            guestEmail.classList.remove("bg-light");
+            guestPhone.classList.remove("bg-light");
+
+            passwordSection.style.display = "block";
+
+            if (passwordInput) {
+                passwordInput.required = true;
+            }
+        }
+    }
+
+    userSelect.addEventListener("change", updateUserDetails);
+
+    updateUserDetails();
+
+});
+</script>
+
+
+<!-- FLATPICKR -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const farmhouseField = document.getElementById("id_farmhouse");
+    const checkIn = document.getElementById("id_check_in");
+    const checkOut = document.getElementById("id_check_out");
+
+    if (!checkIn || !checkOut) return;
+
+    let checkinPicker;
+    let checkoutPicker;
+
+    function getLocalDateString(date) {
+
+        return date.getFullYear() + "-" +
+            String(date.getMonth() + 1).padStart(2, "0") + "-" +
+            String(date.getDate()).padStart(2, "0");
+    }
+
+    function initEmptyCalendar() {
+
+        checkinPicker = flatpickr(checkIn, {
+            minDate: "today",
+            dateFormat: "Y-m-d",
+            disableMobile: true
+        });
+
+        checkoutPicker = flatpickr(checkOut, {
+            minDate: new Date().fp_incr(1),
+            dateFormat: "Y-m-d",
+            disableMobile: true
+        });
+    }
+
+    initEmptyCalendar();
+
+    function loadBlockedDates(farmhouseId) {
+
+        if (!farmhouseId) return;
+
+        fetch(`/bookings/blocked-dates/${farmhouseId}/`)
+            .then(response => response.json())
+            .then(data => {
+
+                let blockedDates = [];
+
+                data.forEach(range => {
+
+                    let start = new Date(range.from + "T00:00:00");
+                    let end = new Date(range.to + "T00:00:00");
+
+                    while (start <= end) {
+                        blockedDates.push(getLocalDateString(start));
+                        start.setDate(start.getDate() + 1);
+                    }
+
+                });
+
+                checkinPicker.destroy();
+                checkoutPicker.destroy();
+
+                checkinPicker = flatpickr(checkIn, {
+                    minDate: "today",
+                    dateFormat: "Y-m-d",
+                    disableMobile: true,
+
+                    disable: [
+                        function (date) {
+                            return blockedDates.includes(getLocalDateString(date));
+                        }
+                    ],
+
+                    onChange: function (selectedDates) {
+
+                        if (!selectedDates.length) return;
+
+                        let nextDay = new Date(selectedDates[0]);
+                        nextDay.setDate(nextDay.getDate() + 1);
+
+                        checkoutPicker.set("minDate", nextDay);
+                        checkoutPicker.clear();
+                    }
+                });
+
+                checkoutPicker = flatpickr(checkOut, {
+                    dateFormat: "Y-m-d",
+                    minDate: checkIn.value
+                        ? new Date(checkIn.value + "T00:00:00").fp_incr(1)
+                        : new Date().fp_incr(1),
+                    disableMobile: true
+                });
+
+                // Restore existing edit values.
+                if (checkIn.value) {
+                    checkinPicker.setDate(checkIn.value, false);
+                }
+
+                if (checkOut.value) {
+                    checkoutPicker.setDate(checkOut.value, false);
+                }
+
+            })
+            .catch(error => {
+                console.error("Unable to load blocked dates:", error);
+            });
+    }
+
+    farmhouseField?.addEventListener("change", function () {
+
+        checkinPicker.clear();
+        checkoutPicker.clear();
+
+        loadBlockedDates(this.value);
+
+    });
+
+    if (farmhouseField?.value) {
+        loadBlockedDates(farmhouseField.value);
+    }
+
+});
+</script>
+
+
+<!-- PRICE CALCULATION -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const farmhouse = document.getElementById("id_farmhouse");
+    const checkin = document.getElementById("id_check_in");
+    const checkout = document.getElementById("id_check_out");
+
+    const extraGuests = document.getElementById("id_extra_guest_count");
+    const coupon = document.getElementById("id_coupon_applied");
+
+    const ownerDiscount = document.getElementById("id_admin_discount");
+    const ownerAdvance = document.getElementById("id_advance_amount");
+
+    function calculatePrice() {
+
+        if (!farmhouse?.value || !checkin?.value || !checkout?.value) {
+            return;
+        }
+
+        if (checkout.value <= checkin.value) {
+            return;
+        }
+
+        fetch("{% url 'owner_calc_booking_price' %}", {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json",
+                "X-CSRFToken": "{{ csrf_token }}"
+            },
+
+            body: JSON.stringify({
+
+                farmhouse: farmhouse.value,
+                check_in: checkin.value,
+                check_out: checkout.value,
+
+                extra_guest_count: extraGuests?.value || 0,
+                coupon: coupon?.value || null,
+
+                admin_discount: ownerDiscount?.value || 0,
+                advance_amount: ownerAdvance?.value || 0
+
+            })
+
+        })
+        .then(response => response.json())
+        .then(data => {
+
+            document.getElementById("subtotal").innerText = data.subtotal ?? 0;
+
+            document.getElementById("coupon_discount").innerText = data.coupon_discount ?? 0;
+
+            document.getElementById("admin_discount_display").innerText = data.admin_discount ?? 0;
+
+            document.getElementById("admin_percent_display").innerText = data.admin_percent ?? 0;
+
+            document.getElementById("total").innerText = data.total ?? 0;
+
+            document.getElementById("advance_paid").innerText = data.advance_paid ?? 0;
+
+            document.getElementById("remaining_amount").innerText = data.remaining ?? 0;
+
+        })
+        .catch(error => {
+            console.error("Price calculation error:", error);
+        });
+
+    }
+
+    [
+        farmhouse,
+        checkin,
+        checkout,
+        extraGuests,
+        coupon,
+        ownerDiscount,
+        ownerAdvance
+    ].forEach(element => {
+
+        element?.addEventListener("change", calculatePrice);
+        element?.addEventListener("input", calculatePrice);
+
+    });
+
+    calculatePrice();
+
+});
+</script>
+
+{% endblock %}
+
+
+
+
+
+
+
+
+
+
+
+{% comment %} {% extends "farmhouse_admin/base.html" %}
 {% block content %}
 
 <!-- FLATPICKR -->
@@ -74,18 +691,14 @@ href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
 
 <!-- AUTO FILL -->
 <div class="mt-3">
-    {% comment %} <label>Username</label>
-    <input type="text" id="auto_username" class="form-control bg-light" readonly> {% endcomment %}
-
+ 
     <label>Guest Name</label>
     <input type="text" id="auto_username" name="guest_name" class="form-control bg-light" readonly>
 
 </div>
 
 <div class="mt-3">
-    {% comment %} <label>Email</label>
-    <input type="text" id="auto_email" class="form-control bg-light" readonly> {% endcomment %}
-
+  
 
     <label>Email</label>
     <input type="text" id="auto_email" name="guest_email" class="form-control bg-light" readonly>
@@ -93,17 +706,10 @@ href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
     </div>
 
 
-                        {% comment %} {{ form.guest_name.label_tag }}
-                        {{ form.guest_name }}
-
-                        {{ form.guest_email.label_tag }}
-                        {{ form.guest_email }} {% endcomment %}
-
                         {{ form.guest_phone.label_tag }}
                         {{ form.guest_phone }}
 
-                        {% comment %} {{ form.user.label_tag }}
-                        {{ form.user }} {% endcomment %}
+                    
 
                     </div>
                 </div>
@@ -174,35 +780,7 @@ href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
   
               
 
-{% comment %} <div class=" my-4">
-    <div class="">
 
-        <h6>
-            Subtotal: ₹ <span id="subtotal">0</span>
-        </h6>
-    <h6 class="text-danger">
-        Coupon Discount: ₹ <span id="coupon_discount">0</span>
-    </h6>
-
-    <h6 class="text-warning">
-        Discount: ₹ <span id="admin_discount_display">0</span>
-        (<span id="admin_percent_display">0</span>%)
-    </h6>
-
-    <h6>
-        Advance Paid: ₹ <span id="advance_paid">0</span>
-    </h6>
-
-    <h6 class="text-danger">
-        Remaining: ₹ <span id="remaining_amount">0</span>
-    </h6>
-
-        <h6 class="text-success fw-bold">
-            Total: ₹ <span id="total">0</span>
-        </h6>
-
-    </div>
-</div> {% endcomment %}
 
 
 
@@ -385,10 +963,7 @@ document.addEventListener("DOMContentLoaded", function(){
         .then(res => res.json())
         .then(data => {
 
-            {% comment %} const blocked = data.map(d => ({
-                from: d.from,
-                to: d.to
-            })); {% endcomment %}
+         
             let blockedDates = [];
 
             data.forEach(range => {
@@ -413,10 +988,7 @@ document.addEventListener("DOMContentLoaded", function(){
                     }
                 }
 
-                {% comment %} while (start <= end) {
-                    blockedDates.push(start.toISOString().split("T")[0]);
-                    start.setDate(start.getDate() + 1);
-                } {% endcomment %}
+             
 
             });
             // destroy old
@@ -430,12 +1002,10 @@ document.addEventListener("DOMContentLoaded", function(){
             checkinPicker = flatpickr(checkIn,{
                 minDate:"today",
                 dateFormat:"Y-m-d",
-                {% comment %} disable: blocked, {% endcomment %}
-
+              
                 disable: [
                     function(date){
-                        {% comment %} let d = date.toISOString().split("T")[0]; {% endcomment %}
-
+                        
                         let d = date.getFullYear() + "-" +
                             String(date.getMonth() + 1).padStart(2, '0') + "-" +
                             String(date.getDate()).padStart(2, '0');
@@ -460,9 +1030,9 @@ document.addEventListener("DOMContentLoaded", function(){
             ////////////////////////////////////////////////////
 
             checkoutPicker = flatpickr(checkOut,{
-                {% comment %} minDate:new Date().fp_incr(1), {% endcomment %}
+               
                 dateFormat:"Y-m-d",
-                {% comment %} disable: blocked {% endcomment %}
+              
             });
 
         });
@@ -545,9 +1115,6 @@ function calculatePrice(){
             document.getElementById("remaining_amount").innerText = data.remaining ?? 0;
 
 
-        {% comment %} document.getElementById("subtotal").innerText = data.subtotal ?? 0;
-        document.getElementById("discount").innerText = data.discount ?? 0;
-        document.getElementById("total").innerText = data.total ?? 0; {% endcomment %}
 
     });
 
@@ -557,10 +1124,6 @@ function calculatePrice(){
 // 🔥 AUTO TRIGGERS
 /////////////////////////////////////////////////////
 
-{% comment %} [farmhouse, checkin, checkout, extraGuests, coupon]
-.forEach(el=>{
-    el?.addEventListener("change", calculatePrice);
-}); {% endcomment %}
 
 
 [farmhouse, checkin, checkout, extraGuests, coupon, ownerDiscount, ownerAdvance]
@@ -625,4 +1188,4 @@ document.addEventListener("DOMContentLoaded", function(){
 
 </script>
 
-{% endblock %}
+{% endblock %} {% endcomment %}
