@@ -171,7 +171,7 @@ margin:0;
 <div class="header">
 
 <div>
-  <img src="{% static 'images\FARM_HOUSES_HYDERABAD.jpeg' %}"
+  <img src="{% static 'images\FARM_HOUSES_HYDERABAD.webp' %}"
 style="height:80px; width:auto;">
 
 <div class="logo">{{ booking.farmhouse.title }}</div>
@@ -277,6 +277,16 @@ Address: {{ booking.farmhouse.address }}
 </tr>
 
 
+
+<tr>
+<td>Total Amount</td>
+<td class="amount">₹{{ booking.total_amount }}</td>
+</tr>
+
+
+
+
+
 <!-- ADVANCE PAID -->
 <tr>
 <td>Advance Paid</td>
@@ -294,7 +304,7 @@ Address: {{ booking.farmhouse.address }}
 
 
 <!-- REMAINING -->
-<tr>
+<tr class="total">
 <td style="color:#dc2626">Remaining Amount</td>
 <td class="amount" style="color:#dc2626">
 
@@ -321,10 +331,6 @@ Address: {{ booking.farmhouse.address }}
 </td>
 </tr> {% endcomment %}
 
-<tr class="total">
-<td>Total Amount</td>
-<td class="amount">₹{{ booking.total_amount }}</td>
-</tr>
 
 </table>
 
