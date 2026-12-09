@@ -34,7 +34,7 @@
 <style>
     .acc-header {
         border: 2px solid #170239;
-        padding: 16px;
+        padding: 10px;
         border-radius: 12px;
         cursor: pointer;
         font-weight: 600;
@@ -342,6 +342,30 @@ height:300px;
     margin-top: 2px;
 } {% endcomment %}
 
+
+
+
+
+/* BOOKED DATE */
+.flatpickr-day.booked-date {
+    background: #fee2e2 !important;
+    border: 1px solid #b7710e !important;
+    color: #b7710e !important;
+    border-radius: 8px;
+}
+
+.flatpickr-day.booked-date .day-number {
+    color: #b7710e !important;
+    font-weight: 700;
+}
+
+.day-booked {
+    font-size: 8px;
+    color: #b7710e;
+    font-weight: 800;
+    line-height: 1;
+    margin-top: 3px;
+}
 
 
 
@@ -743,9 +767,9 @@ class="mobile-thumb w-[80px] h-[60px] object-cover rounded-lg cursor-pointer bor
         ${renderStars(farmhouse.average_rating)}
     </div> {% endcomment %}
 
-    <span class="text-sm text-gray-600">
+    {% comment %} <span class="text-sm text-gray-600">
         ${farmhouse.average_rating} (${farmhouse.total_reviews} reviews)
-    </span>
+    </span> {% endcomment %}
 
 </div>
 
@@ -761,14 +785,14 @@ class="mobile-thumb w-[80px] h-[60px] object-cover rounded-lg cursor-pointer bor
 
 
     <div class="border-t pt-6 mt-6">
-    <div class="grid grid-cols-2  md:grid-cols-3 lg:grid-cols-5 gap-2 md:gap-2">
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-2">
 
         <!-- Guests -->
     <div class="flex items-center justify-center gap-3 p-2 md:p-2 bg-gray-50 rounded-xl text-center">
     <div>
-        {% comment %} <i data-lucide="users" class="w-6 h-4 text-orange-500 mx-auto"></i> {% endcomment %}
-        <p class="text-xs text-gray-500">Guests</p>
-        <p class="font-semibold text-lg">
+       <i data-lucide="users" class="w-6 h-4 text-orange-500 mx-auto"></i> 
+        <p class="text-md text-gray-500">Guests</p>
+        <p class="font-semibold text-md">
             ${farmhouse.guest_count}
         </p>
     </div>
@@ -778,8 +802,9 @@ class="mobile-thumb w-[80px] h-[60px] object-cover rounded-lg cursor-pointer bor
         <div class="flex items-center gap-3 p-2 md:p-2 bg-gray-50 rounded-xl text-center  justify-center">
             {% comment %} <i data-lucide="user-plus" class="w-6 h-6 text-orange-500"></i> {% endcomment %}
             <div>
-                <p class="text-xs text-gray-500">Extra Guests</p>
-                <p class="font-semibold text-lg">
+            <i data-lucide="user-plus" class="w-6 h-6 text-orange-500 mx-auto"></i> 
+                <p class="text-md text-gray-500">Extra Guests</p>
+                <p class="font-semibold text-md">
                     ${farmhouse.extra_guest_count}
                 </p>
             </div>
@@ -833,8 +858,9 @@ ${farmhouse.dynamic_price > 0
         <div class="flex items-center gap-3 p-2 bg-gray-50 rounded-xl text-center justify-center">
             {% comment %} <i data-lucide="calendar" class="w-6 h-6 text-orange-500"></i> {% endcomment %}
             <div>
-                <p class="text-xs text-gray-500">Weekday</p>
-                <p class="font-semibold text-lg">
+            <i data-lucide="calendar" class="w-6 h-6 text-orange-500 mx-auto"></i> 
+                <p class="text-md text-gray-500">Weekday</p>
+                <p class="font-semibold text-md">
                     ₹${Number(farmhouse.pricing.normal_day_price).toLocaleString()}
                 </p>
             </div>
@@ -842,24 +868,25 @@ ${farmhouse.dynamic_price > 0
 
         <!-- Weekend Price -->
         <div class="flex items-center gap-3 p-2 bg-gray-50 rounded-xl justify-center text-center ">
-            {% comment %} <i data-lucide="calendar-days" class="w-6 h-6 text-orange-500"></i> {% endcomment %}
+            {% comment %} <i data-lucide="calendar-days" class="w-6 h-6 text-orange-500 mx-auto"></i> {% endcomment %}
             <div>
-                <p class="text-xs text-gray-500">Weekend</p>
-                <p class="font-semibold text-lg">
+            <i data-lucide="calendar-days" class="w-6 h-6 text-orange-500 mx-auto"></i>
+                <p class="text-md text-gray-500">Weekend</p>
+                <p class="font-semibold text-md">
                     ₹${Number(farmhouse.pricing.weekend_price).toLocaleString()}
                 </p>
             </div>
         </div>
 
-                <div class="flex items-center gap-3 p-2 bg-gray-50 rounded-xl justify-center text-center ">
-            {% comment %} <i data-lucide="calendar-days" class="w-6 h-6 text-orange-500"></i> {% endcomment %}
+                {% comment %} <div class="flex items-center gap-3 p-2 bg-gray-50 rounded-xl justify-center text-center ">
+            <i data-lucide="calendar-days" class="w-6 h-6 text-orange-500"></i> 
             <div>
                 <p class="text-xs text-gray-500">Extra Guest Price</p>
                 <p class="font-semibold text-lg">
                     ₹${Number(farmhouse.pricing.extra_guest_price).toLocaleString()}
                 </p>
             </div>
-        </div>
+        </div> {% endcomment %}
 
 
 
@@ -2396,6 +2423,35 @@ async function initFlatpickr() {
 
         console.log(`✅ Loaded ${disabledDates.length} disabled dates for this farmhouse`);
 
+
+
+                // Display BOOKED label for guest bookings and admin-blocked dates
+        function showBookedDate(dayElem, date) {
+
+            const dateKey =
+                `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+
+            if (!disabledDates.includes(dateKey)) {
+                return false;
+            }
+
+            dayElem.innerHTML = "";
+            dayElem.classList.add("booked-date");
+
+            const dateEl = document.createElement("div");
+            dateEl.className = "day-number";
+            dateEl.innerText = date.getDate();
+
+            const bookedEl = document.createElement("div");
+            bookedEl.className = "day-booked";
+            bookedEl.innerText = "Booked";
+
+            dayElem.appendChild(dateEl);
+            dayElem.appendChild(bookedEl);
+
+            return true;
+        }
+
         // ====================== CHECK-IN ======================
         flatpickr("#check_in", {
             minDate: "today",
@@ -2453,6 +2509,12 @@ async function initFlatpickr() {
 onDayCreate: function(dObj, dStr, fp, dayElem) {
 
     const date = dayElem.dateObj;
+
+
+    // Show BOOKED instead of price
+    if (showBookedDate(dayElem, date)) {
+        return;
+    }
 
     //////////////////////////////////////////////////
     // ✅ BASE PRICES
@@ -2612,6 +2674,12 @@ onDayCreate: function(dObj, dStr, fp, dayElem) {
 
     const date = dayElem.dateObj;
 
+
+    // Show BOOKED instead of price
+    if (showBookedDate(dayElem, date)) {
+        return;
+    }
+
     //////////////////////////////////////////////////
     // ✅ BASE PRICES
     //////////////////////////////////////////////////
@@ -2754,6 +2822,7 @@ onDayCreate: function(dObj, dStr, fp, dayElem) {
         });
     }
 }
+
     //////////////////////////////////////////////////
 
     function initListeners() {
