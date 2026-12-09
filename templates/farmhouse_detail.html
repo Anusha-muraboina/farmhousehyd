@@ -297,7 +297,8 @@ height:300px;
 
 /* PRICE */
 .day-price {
-    font-size: 8px;
+    font-size: 9px;
+    font-weight: 700;
     margin-top: 2px;
     line-height: 1;
 }
@@ -308,7 +309,7 @@ height:300px;
 }
 
 .day-price.normal {
-    color: #374151;
+    color: #f97316;
 }
 
 
@@ -348,8 +349,8 @@ height:300px;
 
 /* BOOKED DATE */
 .flatpickr-day.booked-date {
-    background: #fee2e2 !important;
-    border: 1px solid #b7710e !important;
+    
+   
     color: #b7710e !important;
     border-radius: 8px;
 }
@@ -784,7 +785,7 @@ class="mobile-thumb w-[80px] h-[60px] object-cover rounded-lg cursor-pointer bor
 
 
 
-    <div class="border-t pt-6 mt-6">
+    <div class="border-t pt-2 md:pt-4 mt-2">
     <div class="grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-2">
 
         <!-- Guests -->
@@ -926,7 +927,7 @@ ${farmhouse.dynamic_price > 0
 
 
 
-<div class="grid  grid-cols-2 gap-2 md:gap-6 mt-4 md:mt-6">
+<div class="grid  grid-cols-2 gap-2 md:gap-6 mt-2 md:mt-4">
 
     <!-- Check In -->
     <div class="bg-gray-50 p-2 md:p-4 rounded-lg border flex items-center gap-3">
@@ -1789,7 +1790,7 @@ ${farmhouse.amenities.map(a => `
 
 
 
-<div class="px-2 md:px-16 py-2  md:py-10 bg-white rounded-2xl">
+<div class="px-2 md:px-24 py-2  md:py-10 bg-white rounded-2xl">
 
 <!-- TABS -->
 <div class="border-b flex gap-2 md:gap-6 text-lg font-semibold ">
@@ -2012,7 +2013,7 @@ See All Reviews (${farmhouse.total_reviews})
 
 
 <!-- MAP LOCATION -->
-<div class="md:mb-8 mb-2 px-2 md:px-16 mt-2 md:mt-4">
+<div class="md:mb-8 mb-2 px-2 md:px-24 mt-2 md:mt-4">
 
 <h3 class="text-xl md:text-2xl text-orange-500 font-bold mb-4">
 Location
@@ -2043,7 +2044,7 @@ Map location not available
 
 
 ${similarFarmhouses.length ? `
-<div class="px-2 md:px-16 my-4 md:my-10">
+<div class="px-2 md:px-24 my-4 md:my-8">
 
 <h3 class="text-xl md:text-2xl text-orange-500 font-bold mb-6">
 Similar Farmhouses
@@ -2400,6 +2401,18 @@ document.getElementById("mobileMainImage")
 
 
 
+function formatCalendarPrice(amount) {
+    amount = Number(amount) || 0;
+
+    if (amount >= 1000) {
+        return "₹" + (amount / 1000)
+            .toFixed(2)
+            .replace(/\.?0+$/, "") + "K";
+    }
+
+    return "₹" + amount;
+}
+
 
 async function initFlatpickr() {
     try {
@@ -2597,7 +2610,7 @@ onDayCreate: function(dObj, dStr, fp, dayElem) {
 
     const priceEl = document.createElement("div");
     priceEl.className = "day-price";
-    priceEl.innerText = "₹" + price;
+    priceEl.innerText = formatCalendarPrice(price);
 
     priceEl.classList.add(isOfferDate ? "offer" : "normal");
 
@@ -2760,7 +2773,7 @@ onDayCreate: function(dObj, dStr, fp, dayElem) {
 
     const priceEl = document.createElement("div");
     priceEl.className = "day-price";
-    priceEl.innerText = "₹" + price;
+    priceEl.innerText = formatCalendarPrice(price);
 
     priceEl.classList.add(isOfferDate ? "offer" : "normal");
 
