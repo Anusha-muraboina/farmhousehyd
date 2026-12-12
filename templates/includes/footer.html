@@ -1,4 +1,184 @@
 {% load static %}
+<style>
+
+
+{% comment %}     
+
+        /* Floating WhatsApp Button */
+.whatsapp-float {
+    position: fixed;
+    width: 60px;
+    height: 60px;
+    bottom: 25px;
+    right: 25px;
+    background-color: #25D366;
+    color: #fff;
+    border-radius: 50%;
+    text-align: center;
+    font-size: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 99999;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    transition: all 0.3s ease;
+    text-decoration: none;
+}
+
+.whatsapp-float:hover {
+    background-color: #1ebe5d;
+    color: #fff;
+    transform: scale(1.1);
+}
+
+@media (max-width: 640px) {
+    .whatsapp-float {
+        width: 52px;
+        height: 52px;
+        font-size: 29px;
+        bottom: 18px;
+        right: 18px;
+    }
+} {% endcomment %}
+
+
+
+
+
+/* Advanced WhatsApp Animation */
+.whatsapp-float {
+    position: fixed;
+    width: 65px;
+    height: 65px;
+    bottom: 25px;
+    right: 25px;
+
+    background: #25D366;
+    color: #fff;
+    border-radius: 50%;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    z-index: 999999;
+    text-decoration: none;
+
+    box-shadow: 0 5px 20px rgba(37, 211, 102, 0.6);
+
+    animation:
+        whatsappBounce 2s infinite,
+        whatsappGlow 1.5s infinite alternate;
+}
+
+/* WhatsApp icon */
+.whatsapp-float svg {
+    width: 36px;
+    height: 36px;
+    position: relative;
+    z-index: 2;
+}
+
+/* Outer animated ring */
+.whatsapp-float::before,
+.whatsapp-float::after {
+    content: "";
+    position: absolute;
+    inset: -5px;
+    border: 3px solid #25D366;
+    border-radius: 50%;
+    z-index: 1;
+    animation: whatsappRing 2s infinite;
+}
+
+.whatsapp-float::after {
+    animation-delay: 1s;
+}
+
+/* Bounce animation */
+@keyframes whatsappBounce {
+    0%, 100% {
+        transform: translateY(0) scale(1);
+    }
+    10% {
+        transform: translateY(-8px) scale(1.05);
+    }
+    20% {
+        transform: translateY(0) scale(1);
+    }
+    30% {
+        transform: translateY(-5px) scale(1.03);
+    }
+    40% {
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* Glowing effect */
+@keyframes whatsappGlow {
+    from {
+        box-shadow:
+            0 0 10px #25D366,
+            0 0 20px rgba(37, 211, 102, 0.5);
+    }
+    to {
+        box-shadow:
+            0 0 20px #25D366,
+            0 0 40px rgba(37, 211, 102, 0.9);
+    }
+}
+
+/* Expanding ring animation */
+@keyframes whatsappRing {
+    0% {
+        transform: scale(0.9);
+        opacity: 0.9;
+    }
+    100% {
+        transform: scale(1.8);
+        opacity: 0;
+    }
+}
+
+/* Hover effect */
+.whatsapp-float:hover {
+    background: #128C7E;
+    transform: scale(1.15);
+    animation: none;
+}
+
+.whatsapp-float:hover::before,
+.whatsapp-float:hover::after {
+    animation: none;
+    opacity: 0;
+}
+
+/* Mobile */
+@media (max-width: 640px) {
+    .whatsapp-float {
+        width: 58px;
+        height: 58px;
+        bottom: 20px;
+        right: 18px;
+    }
+
+    .whatsapp-float svg {
+        width: 32px;
+        height: 32px;
+    }
+}
+
+/* Accessibility */
+@media (prefers-reduced-motion: reduce) {
+    .whatsapp-float,
+    .whatsapp-float::before,
+    .whatsapp-float::after {
+        animation: none;
+    }
+}
+
+
+</style>
 
 <footer class="bg-secondary text-white md:px-28">
         <div class=" mx-auto px-2 md:px-4 md:py-16 py-4">
@@ -89,9 +269,47 @@
                         <a href="{% url 'refund_policy' %}" class="hover:text-primary transition-colors">Refund Policy</a>
                     </div>
                   
-                    <a href="https://wa.link/eluag6" class="fixed bottom-6 right-6 bg-green-500 text-white w-14 h-14 rounded-full flex items-center justify-center shadow-lg hover:bg-green-600 transition-colors z-50">
+                    {% comment %} <a href="https://wa.link/eluag6" class="fixed bottom-6 right-6 bg-green-500 text-white w-14 h-14 rounded-full flex items-center justify-center shadow-lg hover:bg-green-600 transition-colors z-50">
                         <i data-lucide="message-circle" class="w-7 h-7"></i>
-                    </a>
+                    </a> {% endcomment %}
+
+
+                   
+<!-- Floating WhatsApp Button -->
+{% comment %} <a href="https://wa.me/917702493890?text=Hi%20Farmhouse%20Hyderabad!%20I%27m%20interested%20in%20booking%20a%20farmhouse.%20Could%20you%20please%20share%20the%20availability%2C%20pricing%2C%20and%20details%3F"
+   class="whatsapp-float"
+   target="_blank"
+   rel="noopener noreferrer"
+   aria-label="Chat with Farmhouse Hyderabad on WhatsApp">
+
+    <svg xmlns="http://www.w3.org/2000/svg"
+         viewBox="0 0 24 24"
+         width="34"
+         height="34"
+         fill="currentColor"
+         aria-hidden="true">
+        <path d="M20.52 3.48A11.86 11.86 0 0 0 12.07 0C5.5 0 .15 5.35.15 11.92c0 2.1.55 4.15 1.6 5.96L.05 24l6.27-1.64a11.9 11.9 0 0 0 5.75 1.47h.01c6.57 0 11.92-5.35 11.92-11.92a11.86 11.86 0 0 0-3.48-8.43ZM12.08 21.8a9.9 9.9 0 0 1-5.04-1.38l-.36-.21-3.72.98.99-3.63-.23-.37a9.88 9.88 0 0 1-1.52-5.27c0-5.45 4.44-9.89 9.9-9.89a9.83 9.83 0 0 1 7 2.9 9.83 9.83 0 0 1 2.9 7c0 5.45-4.45 9.87-9.92 9.87Zm5.43-7.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.46-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.62-.92-2.22-.24-.58-.48-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.49s1.07 2.89 1.22 3.09c.15.2 2.1 3.2 5.08 4.49.71.31 1.27.5 1.7.64.72.23 1.37.2 1.88.12.57-.08 1.76-.72 2.01-1.42.25-.7.25-1.3.17-1.42-.07-.12-.27-.2-.57-.35Z"/>
+    </svg>
+
+</a> {% endcomment %}
+
+<!-- Highlighted Floating WhatsApp -->
+<a href="https://wa.me/917702493890?text=Hi%20Farmhouse%20Hyderabad!%20I%27m%20interested%20in%20booking%20a%20farmhouse.%20Could%20you%20please%20share%20the%20availability%2C%20pricing%2C%20and%20details%3F"
+   class="whatsapp-float"
+   target="_blank"
+   rel="noopener noreferrer"
+   aria-label="Chat with Farmhouse Hyderabad on WhatsApp"
+   title="Chat with us on WhatsApp">
+
+    <svg xmlns="http://www.w3.org/2000/svg"
+         viewBox="0 0 24 24"
+         fill="currentColor"
+         aria-hidden="true">
+        <path d="M20.52 3.48A11.86 11.86 0 0 0 12.07 0C5.5 0 .15 5.35.15 11.92c0 2.1.55 4.15 1.6 5.96L.05 24l6.27-1.64a11.9 11.9 0 0 0 5.75 1.47h.01c6.57 0 11.92-5.35 11.92-11.92a11.86 11.86 0 0 0-3.48-8.43ZM12.08 21.8a9.9 9.9 0 0 1-5.04-1.38l-.36-.21-3.72.98.99-3.63-.23-.37a9.88 9.88 0 0 1-1.52-5.27c0-5.45 4.44-9.89 9.9-9.89a9.83 9.83 0 0 1 7 2.9 9.83 9.83 0 0 1 2.9 7c0 5.45-4.45 9.87-9.92 9.87Zm5.43-7.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.46-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.62-.92-2.22-.24-.58-.48-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.49s1.07 2.89 1.22 3.09c.15.2 2.1 3.2 5.08 4.49.71.31 1.27.5 1.7.64.72.23 1.37.2 1.88.12.57-.08 1.76-.72 2.01-1.42.25-.7.25-1.3.17-1.42-.07-.12-.27-.2-.57-.35Z"/>
+    </svg>
+
+</a>
+
                 </div>
             </div>
         </div>
