@@ -15,6 +15,9 @@ urlpatterns = [
     path('farmhouse/<slug:location_slug>/<slug:slug>/', Farmhouse_detail, name='farmhouse_detail'),
     
     
+    path("api/track-click/<int:farmhouse_id>/", track_farmhouse_click, name="track_farmhouse_click"),
+    
+    
     # New URL
     path(
         "farmhouse/<slug:slug>/<slug:location_slug>/",

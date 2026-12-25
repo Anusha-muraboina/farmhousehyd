@@ -129,6 +129,9 @@ class FarmhouseSerializer(serializers.ModelSerializer):
     
     dynamic_price = serializers.SerializerMethodField()
     current_offer = serializers.SerializerMethodField()
+    
+    
+    # call_number = serializers.SerializerMethodField()
     class Meta:
         model = Farmhouse
         fields = [
@@ -144,6 +147,7 @@ class FarmhouseSerializer(serializers.ModelSerializer):
             "short_description",
             "price_per_day",
             "primary_image",
+            "phone_number",
             "bedrooms",
             "ac_bedrooms",
             "halls",
@@ -174,6 +178,8 @@ class FarmhouseSerializer(serializers.ModelSerializer):
     # def get_dynamic_price(self, obj):
     #     return obj.get_price_by_date(date.today())
 
+    # def get_call_number(self, obj):
+    #     return obj.get_call_number()
     def get_dynamic_price(self, obj):
 
         today = date.today()

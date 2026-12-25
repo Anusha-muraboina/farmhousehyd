@@ -770,6 +770,37 @@ class AboutAPIView(APIView):
         
 # =======================================
 
+import json
+from django.db.models import F
+from django.http import JsonResponse
+from django.shortcuts import get_object_or_404
+from django.views.decorators.csrf import csrf_exempt
+from django.views.decorators.http import require_POST
+
+@csrf_exempt
+@require_POST
+def track_farmhouse_click(request, farmhouse_id):
+    try:
+        data = json.loads(request.body.decode("utf-8") or "{}")
+    except json.JSONDecodeError:
+        data = {}
+
+    click_type = data.get("type")
+    if click_type == "whatsapp":
+        field = "whatsapp_clicks"
+    elif click_type == "call":
+        field = "call_clicks"
+    else:
+        return JsonResponse({"error": "Invalid click type"}, status=400)
+
+    farmhouse = get_object_or_404(Farmhouse, id=farmhouse_id, is_deleted=False)
+    Farmhouse.objects.filter(pk=farmhouse.pk).update(**{field: F(field) + 1})
+
+    farmhouse.refresh_from_db(fields=[field])
+    return JsonResponse({"ok": True, "type": click_type, "count": getattr(farmhouse, field)})
+
+
+
 
 
 

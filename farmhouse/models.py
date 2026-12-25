@@ -109,6 +109,18 @@ class Farmhouse(models.Model):
     check_out_time = models.TimeField( default="11:00",  help_text="Example: 11:00 AM")
     
     
+    
+    phone_number = models.CharField(
+        max_length=15,
+        blank=True,
+        null=True,
+        help_text="e.g. 919876543210 or 9876543210. Leave blank for default."
+    )
+    
+    
+    whatsapp_clicks = models.PositiveIntegerField(default=0)
+    call_clicks = models.PositiveIntegerField(default=0)
+    
     address = models.CharField(max_length=300)
     distance_km = models.PositiveIntegerField(
         help_text="Distance from city in KM (e.g. 21)"
@@ -206,6 +218,10 @@ class Farmhouse(models.Model):
     #         return self.pricing.weekend_price
 
     #     return self.pricing.normal_day_price
+    
+    
+    def get_call_number(self):
+        return (self.phone_number or "").strip()
     
     def get_price_by_date(self, date):
 

@@ -376,6 +376,29 @@ axios.defaults.xsrfHeaderName = "X-CSRFToken";
     }
 }
 
+
+
+
+{% comment %} for the whatsapp click {% endcomment %}
+
+
+
+function trackClick(farmhouseId, type) {
+    const url = `/api/track-click/${farmhouseId}/`;
+    const payload = JSON.stringify({ type });
+
+    if (navigator.sendBeacon) {
+        const blob = new Blob([payload], { type: "application/json" });
+        navigator.sendBeacon(url, blob);
+    } else {
+        fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: payload,
+            keepalive: true,
+        }).catch(() => {});
+    }
+}
     </script>
 
     {% block extra_js %}{% endblock %}

@@ -72,8 +72,11 @@
                 <tr>
                     <th class="ps-4">Farmhouse</th>
                     <th>Owner</th>
+                    <th>Phone</th>
+                    <th>WhatsApp</th>
+                    <th>Call</th>
                     <th>Price</th>
-                    <th>Status</th>
+                     <th>Status</th>
                     <th class="text-end pe-4">Actions</th>
                 </tr>
             </thead>
@@ -91,12 +94,25 @@
                         {{ f.user.email }}
                     </td>
 
+
+                    <td>{{ f.phone_number|default:"Default (7702493890)" }}</td>
+                    <td>
+                        <span class="badge bg-success-subtle text-success px-3 py-2 rounded-pill">
+                            {{ f.whatsapp_clicks|default:0 }}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="badge bg-warning-subtle text-warning px-3 py-2 rounded-pill">
+                            {{ f.call_clicks|default:0 }}
+                        </span>
+                    </td>
+
                     <td class="fw-bold">
                         ₹ {{ f.price_per_day }}
                         <span class="text-muted fw-normal">/day</span>
                     </td>
 
-                    <td>
+                     <td>
                         {% if f.is_active %}
                         <span class="badge bg-success-subtle text-success px-3 py-2 rounded-pill">
                             ✔ Active
@@ -113,8 +129,8 @@
                     <td class="text-end pe-4">
 
 <a href="{% url 'owner_farmhouse_calendar' f.id %}"
-   class="btn btn-success">
-   View Calendar
+   class="btn btn-success text-sm">
+   View 
 </a>
 
     <!-- EDIT -->
@@ -124,7 +140,7 @@
     </a>
 
 <a href="#" onclick="openTrashWithPin()" class="btn btn-danger">
-    🗑 Trash
+    🗑 
 </a>
 
     <!-- DELETE -->

@@ -157,6 +157,12 @@ class FarmhouseForm(forms.ModelForm):
         # ✅ Only farmhouse owners
         self.fields["user"].queryset = User.objects.filter(farmhouse_user=True)
         
+        # Make click counters read-only if present on the form
+        for field_name in ("whatsapp_clicks", "call_clicks"):
+            if field_name in self.fields:
+                self.fields[field_name].disabled = True
+                self.fields[field_name].widget.attrs["class"] = "form-control"
+        
         
         ################################################
     # ✅ CONVERT STRING → JSON LIST

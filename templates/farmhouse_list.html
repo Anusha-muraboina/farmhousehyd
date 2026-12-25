@@ -139,6 +139,14 @@
 <script>
 let currentPage = 1;
 let loading = false;
+const DEFAULT_PHONE = "917702493890";
+
+function getPhoneNumber(num) {
+    const digits = (num || "").toString().replace(/\D/g, "");
+    if (digits.length === 10) return "91" + digits;
+    return digits || DEFAULT_PHONE;
+}
+
 
 async function loadFarmhouses(reset=false) {
 
@@ -230,6 +238,8 @@ async function loadFarmhouses(reset=false) {
         let html = "";
 
         farmhouses.forEach(f => {
+
+            const phoneNumber = getPhoneNumber(f.phone_number);
 
             const image = f.primary_image ||
             "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=600&q=80";
@@ -503,8 +513,8 @@ ${ f.breakfast_dinner_available ? `
 <div class="flex items-center justify-center gap-3 px-3  mt-auto">
 
     <!-- Call -->
-    <a href="tel:+917702493890"
-       onclick="event.stopPropagation();"
+    <a href="tel:+${phoneNumber}"
+       onclick="event.stopPropagation(); trackClick(${f.id}, 'call');"
        aria-label="Call Now"
        title="Call Now"
        class="w-9 h-9 flex items-center justify-center
@@ -515,12 +525,12 @@ ${ f.breakfast_dinner_available ? `
     </a>
 
 <!-- WhatsApp -->
-<a href="https://wa.me/917702493890?text=${encodeURIComponent(
-    `Hi Farmhouse Hyderabad! I am interested in booking ${f.title}. Could you please share its availability, pricing, and details?`
+<a href="https://wa.me/${phoneNumber}?text=${encodeURIComponent(
+    `Hi ${f.title}, I found you on Farmhouseshyderabad.com . Could you please share availability, pricing and booking details?`
 )}"
    target="_blank"
    rel="noopener noreferrer"
-   onclick="event.stopPropagation();"
+   onclick="event.stopPropagation(); trackClick(${f.id}, 'whatsapp');"
    aria-label="WhatsApp about ${f.title}"
    title="WhatsApp"
    class="w-9 h-9 flex items-center justify-center
