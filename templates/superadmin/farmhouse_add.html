@@ -97,7 +97,17 @@ Full Address
  <label >Slot Position</label>
 {{ form.Slot_position }}
 </div>
-
+<!-- PHONE NUMBER -->
+<div class="mb-4">
+    <label class="custom-label">
+        Phone Number
+        <span class="label-hint">Example: 919876543210 or 9876543210. Leave blank for default.</span>
+    </label>
+    {{ form.phone_number }}
+    {% if form.phone_number.errors %}
+        <div class="text-danger small mt-1">{{ form.phone_number.errors }}</div>
+    {% endif %}
+</div>
 
 <div class="mb-3">
     <label>Check-in Time</label>
