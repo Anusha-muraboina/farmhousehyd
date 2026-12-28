@@ -270,7 +270,7 @@ CC_EMAIL = ["anushamuraboina99@gmail.com"]
 
 
 RAZORPAY_KEY_ID = "rzp_live_T2KvE742FGfmqg"
-RAZORPAY_KEY_SECRET = "vq5xp4vxOL30GYxSOZ1otgsP"
+RAZORPAY_KEY_SECRET = "q6kkzFTZtelFHwKWYncfoB5M"
 RAZORPAY_WEBHOOK_SECRET = "fosufwehfsdufjhtu3u40574075jlkrwSSdsdFosdjth84j@#$5jjhgjldsg"
 
 # ====================================
