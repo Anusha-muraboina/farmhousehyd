@@ -155,11 +155,12 @@ animation:spin 1s linear infinite;
 .farmhouse-description {
     display: -webkit-box;
     -webkit-box-orient: vertical;
-    -webkit-line-clamp: 3;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
     overflow: hidden;
 
     line-height: 1.6;
-    min-height: 4.8em;
+    min-height: 3.2em;
 
     color: #4b5563;
     font-size: 15px;
@@ -1448,7 +1449,7 @@ ${
 <div class="flex items-center justify-center gap-3 px-3  mt-auto">
 
     <!-- Call -->
-    <a href="tel:+${phoneNumber}"
+   {% comment %} <a href="tel:+${phoneNumber}"
        onclick="event.stopPropagation(); trackClick(${f.id}, 'call');"
        aria-label="Call Now"
        title="Call Now"
@@ -1457,7 +1458,7 @@ ${
               text-white transition shadow-sm">
 
         <i data-lucide="phone" class="w-5 h-5"></i>
-    </a>
+    </a> {% endcomment %}
 
 <!-- WhatsApp -->
 <a href="https://wa.me/${phoneNumber}?text=${encodeURIComponent(
@@ -1489,11 +1490,11 @@ ${
        onclick="event.stopPropagation();"
        aria-label="View Details"
        title="View Details"
-       class="w-9 h-9 flex items-center justify-center
+       class="py-1 px-2 flex items-center justify-center
               rounded-full bg-primary hover:bg-orange-600
-              text-white transition shadow-sm">
+              text-white transition shadow-sm"> View More
 
-        <i data-lucide="arrow-right" class="w-5 h-5"></i>
+        {% comment %} <i data-lucide="arrow-right" class="w-5 h-5"></i> {% endcomment %}
     </a>
 
 </div>

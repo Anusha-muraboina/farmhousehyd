@@ -281,9 +281,6 @@ async function loadFarmhouses(reset=false) {
 
 
 
-
-
-
 <div class="relative h-56 overflow-hidden">
 
     <!-- SLIDER -->
@@ -293,11 +290,17 @@ async function loadFarmhouses(reset=false) {
         ${
             (f.images && f.images.length > 0)
             ? f.images.map(img => `
-                <img src="${img.image}" 
-                     class="w-full h-56 object-cover flex-shrink-0">
+                <a href="/farmhouse/${f.location.slug}/${f.slug}/" class="w-full h-56 flex-shrink-0 block">
+                    <img src="${img.image}"
+                         alt="${f.title}"
+                         class="w-full h-56 object-cover cursor-pointer">
+                </a>
               `).join("")
-            : `<img src="${f.primary_image}"
-                     class="w-full h-56 object-cover">`
+            : `<a href="/farmhouse/${f.location.slug}/${f.slug}/" class="w-full h-56 flex-shrink-0 block">
+                    <img src="${f.primary_image}"
+                         alt="${f.title}"
+                         class="w-full h-56 object-cover cursor-pointer">
+               </a>`
         }
 
     </div>
@@ -306,12 +309,12 @@ async function loadFarmhouses(reset=false) {
     ${
         (f.images && f.images.length > 1)
         ? `
-        <div class="absolute bottom-2 left-1/2 -translate-x-1/2 flex gap-1">
+        <div class="absolute bottom-2 left-1/2 -translate-x-1/2 flex gap-1 z-10">
             ${f.images.map((_, index) => `
                 <span 
                     id="dot-${f.id}-${index}"
                     class="w-2 h-2 rounded-full bg-white/50 cursor-pointer"
-                    onclick="goToSlide(${f.id}, ${index})">
+                    onclick="event.stopPropagation(); goToSlide(${f.id}, ${index})">
                 </span>
             `).join("")}
         </div>
@@ -323,13 +326,15 @@ async function loadFarmhouses(reset=false) {
     ${
         (f.images && f.images.length > 1)
         ? `
-        <button onclick="slidePrev(${f.id})"
-            class="absolute left-2 top-1/2 -translate-y-1/2 bg-black/90 text-white px-2 py-1 rounded">
+        <button type="button"
+            onclick="event.stopPropagation(); slidePrev(${f.id})"
+            class="absolute left-2 top-1/2 -translate-y-1/2 bg-black/90 text-white px-2 py-1 rounded z-10">
             ‹
         </button>
 
-        <button onclick="slideNext(${f.id})"
-            class="absolute right-2 top-1/2 -translate-y-1/2 bg-black/90 text-white px-2 py-1 rounded">
+        <button type="button"
+            onclick="event.stopPropagation(); slideNext(${f.id})"
+            class="absolute right-2 top-1/2 -translate-y-1/2 bg-black/90 text-white px-2 py-1 rounded z-10">
             ›
         </button>
         `
@@ -337,7 +342,6 @@ async function loadFarmhouses(reset=false) {
     }
 
 </div>
-
 
                 <div class="p-5"  >
 
@@ -462,7 +466,7 @@ ${ f.breakfast_dinner_available ? `
                ${f.dynamic_price?.title || "Offer Price"} 
            </span>`
         : `<span class="text-xs text-gray-500">
-              Weekday ₹${weekday.toLocaleString()} • Weekend ₹${weekend.toLocaleString()}
+              Weekday ₹${weekday.toLocaleString()} 
            </span>`
     }
 
@@ -513,7 +517,7 @@ ${ f.breakfast_dinner_available ? `
 <div class="flex items-center justify-center gap-3 px-3  mt-auto">
 
     <!-- Call -->
-    <a href="tel:+${phoneNumber}"
+    {% comment %} <a href="tel:+${phoneNumber}"
        onclick="event.stopPropagation(); trackClick(${f.id}, 'call');"
        aria-label="Call Now"
        title="Call Now"
@@ -522,7 +526,7 @@ ${ f.breakfast_dinner_available ? `
               text-white transition shadow-sm">
 
         <i data-lucide="phone" class="w-5 h-5"></i>
-    </a>
+    </a> {% endcomment %}
 
 <!-- WhatsApp -->
 <a href="https://wa.me/${phoneNumber}?text=${encodeURIComponent(
@@ -576,11 +580,11 @@ ${ f.breakfast_dinner_available ? `
        onclick="event.stopPropagation();"
        aria-label="View Details"
        title="View Details"
-       class="w-9 h-9 flex items-center justify-center
+       class="py-1 px-2 flex items-center justify-center
               rounded-full bg-primary hover:bg-orange-600
-              text-white transition shadow-sm">
+              text-white transition shadow-sm"> View More
 
-        <i data-lucide="arrow-right" class="w-5 h-5"></i>
+        {% comment %} <i data-lucide="arrow-right" class="w-5 h-5"></i> {% endcomment %}
     </a>
 
 </div>
