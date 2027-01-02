@@ -336,7 +336,7 @@ axios.defaults.xsrfHeaderName = "X-CSRFToken";
         });
         
         // Smooth scroll for anchor links
-        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        {% comment %} document.querySelectorAll('a[href^="#"]').forEach(anchor => {
             anchor.addEventListener('click', function (e) {
                 e.preventDefault();
                 const target = document.querySelector(this.getAttribute('href'));
@@ -347,6 +347,33 @@ axios.defaults.xsrfHeaderName = "X-CSRFToken";
                 }
             });
         });
+         {% endcomment %}
+
+
+
+         // Smooth scroll for anchor links (skip external/WhatsApp URLs & invalid selectors)
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                const href = this.getAttribute('href');
+                if (!href || href === '#' || !href.startsWith('#')) return;
+
+                let target = null;
+                try {
+                    target = document.querySelector(href);
+                } catch (_) {
+                    return;
+                }
+
+                if (target) {
+                    e.preventDefault();
+                    target.scrollIntoView({
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+
+
         
         // Header scroll effect
         window.addEventListener('scroll', () => {
